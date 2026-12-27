@@ -101,6 +101,27 @@ h2 {
     background: white;
 }
 
+.gc-details {
+    background: #F0F2EA;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    line-height: 1.8;
+    margin-top: 15px;
+}
+
+.gc-number {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--sage-dark);
+    letter-spacing: 1px;
+}
+
+.gc-name {
+    font-size: 14px;
+    font-weight: bold;
+}
+
 label {
     font-size: 13px;
     font-weight: bold;
@@ -113,6 +134,11 @@ input {
     border: 1px solid #ddd;
     border-radius: 9px;
     font-size: 14px;
+}
+
+input[type="file"] {
+    background: var(--cream);
+    padding: 12px;
 }
 
 button {
@@ -217,22 +243,42 @@ footer {
         </div>
 
         <div class="card">
-            <h2>Scan to Pay</h2>
+
+            <h2>GCash Payment</h2>
 
             <p class="note">
-                Scan the QR code using GCash or a supported
-                payment app. Please pay the exact amount
-                shown in your order.
+                Send the exact amount shown in your order
+                using the GCash number or QR code below.
             </p>
 
+            <div class="gc-details">
+
+                <div class="note">GCash Number</div>
+
+                <div class="gc-number">
+                    09951807215
+                </div>
+
+                <div class="note">Account Name</div>
+
+                <div class="gc-name">
+                    Maybelle Pacaldo
+                </div>
+
+            </div>
+
             <div class="qr-container">
+
                 <img src="gcash-qr.jpg"
-                     alt="BellePixels Payment QR Code">
+                     alt="BellePixels GCash Payment QR Code">
+
             </div>
 
             <p class="note" style="text-align:center;">
-                Transfer fees may apply.
+                Please double-check the recipient name
+                and payment amount before sending.
             </p>
+
         </div>
 
     </div>
@@ -242,7 +288,8 @@ footer {
         <h2>Payment Information</h2>
 
         <p class="note">
-            After paying, enter your payment details below.
+            After paying, enter your details and upload
+            your payment receipt or screenshot.
             We will verify your payment before sending
             your digital product.
         </p>
@@ -250,24 +297,21 @@ footer {
         <form id="paymentForm">
 
             <label>Customer Name</label>
+
             <input type="text"
                    id="customerName"
                    placeholder="Enter your name"
                    required>
 
             <label>Email Address</label>
+
             <input type="email"
                    id="customerEmail"
                    placeholder="Enter your email"
                    required>
 
-            <label>Payment Reference Number</label>
-            <input type="text"
-                   id="referenceNumber"
-                   placeholder="Enter payment reference"
-                   required>
-
             <label>Payment Amount (₱)</label>
+
             <input type="number"
                    id="paymentAmount"
                    placeholder="Enter amount paid"
@@ -275,8 +319,24 @@ footer {
                    min="0.01"
                    required>
 
-            <button type="submit" class="primary" id="submitButton">
-                Submit Payment Details
+            <label>Payment Receipt / Screenshot</label>
+
+            <input type="file"
+                   id="paymentReceipt"
+                   accept="image/jpeg,image/png,image/webp,application/pdf"
+                   required>
+
+            <p class="note">
+                Accepted formats: JPG, PNG, WEBP, or PDF.
+                Maximum file size: 5 MB.
+            </p>
+
+            <button type="submit"
+                    class="primary"
+                    id="submitButton">
+
+                Submit Order
+
             </button>
 
         </form>
@@ -284,13 +344,17 @@ footer {
         <div class="error" id="errorMessage"></div>
 
         <div class="success" id="successMessage">
+
             <strong>Order Information Submitted!</strong>
+
             <p>
-                Your order information has been recorded.
-                Your payment is still pending manual verification.
+                Your order information and payment receipt
+                have been submitted for verification.
+                Your payment is still pending manual review.
                 Your product link will be sent after
                 payment confirmation.
             </p>
+
         </div>
 
     </div>
@@ -304,14 +368,19 @@ footer {
 <script>
 
 // GOOGLE APPS SCRIPT WEB APP URL
+
 const GOOGLE_SCRIPT_URL =
 "https://script.google.com/macros/s/AKfycbxipcAknWxRPfqAqc6ATdI_6E7_rxnwoRMCrgPwTVDpW-nuldjxODQZis_xgO2WeeQk/exec";
 
 // PRODUCT INFORMATION
+
 const params = new URLSearchParams(window.location.search);
 
-const product = params.get("product") || "Anniversary Canva Template";
-const price = Number(params.get("price") || 79);
+const product =
+    params.get("product") || "Anniversary Canva Template";
+
+const price =
+    Number(params.get("price") || 79);
 
 document.getElementById("productName").textContent = product;
 
@@ -319,10 +388,20 @@ document.getElementById("productPrice").textContent =
     "₱" + price.toFixed(2);
 
 // PAYMENT FORM
+
 const paymentForm = document.getElementById("paymentForm");
-const submitButton = document.getElementById("submitButton");
-const successMessage = document.getElementById("successMessage");
-const errorMessage = document.getElementById("errorMessage");
+
+const submitButton =
+    document.getElementById("submitButton");
+
+const successMessage =
+    document.getElementById("successMessage");
+
+const errorMessage =
+    document.getElementById("errorMessage");
+
+const receiptInput =
+    document.getElementById("paymentReceipt");
 
 paymentForm.addEventListener("submit", async function(event) {
 
@@ -337,58 +416,130 @@ paymentForm.addEventListener("submit", async function(event) {
     const customerEmail =
         document.getElementById("customerEmail").value.trim();
 
-    const referenceNumber =
-        document.getElementById("referenceNumber").value.trim();
-
     const paymentAmount =
         Number(document.getElementById("paymentAmount").value);
 
+    const receiptFile =
+        receiptInput.files[0];
+
     if (!Number.isFinite(price) || price <= 0) {
-        errorMessage.textContent = "Invalid product price. Please return to the product page.";
+
+        errorMessage.textContent =
+            "Invalid product price. Please return to the product page.";
+
         errorMessage.style.display = "block";
         return;
     }
 
     if (paymentAmount !== price) {
+
         errorMessage.textContent =
-            "Please enter the exact product price of ₱" + price.toFixed(2);
+            "Please enter the exact product price of ₱" +
+            price.toFixed(2);
+
         errorMessage.style.display = "block";
         return;
     }
 
-    const orderData = {
-        customerName: customerName,
-        customerEmail: customerEmail,
-        product: product,
-        referenceNumber: referenceNumber,
-        price: price,
-        paymentAmount: paymentAmount
-    };
+    if (!receiptFile) {
+
+        errorMessage.textContent =
+            "Please upload your payment receipt.";
+
+        errorMessage.style.display = "block";
+        return;
+    }
+
+    if (receiptFile.size > 5 * 1024 * 1024) {
+
+        errorMessage.textContent =
+            "Receipt file is too large. Maximum allowed size is 5 MB.";
+
+        errorMessage.style.display = "block";
+        return;
+    }
 
     submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
+    submitButton.textContent = "Preparing Receipt...";
 
     try {
 
+        const receiptBase64 = await new Promise(
+            function(resolve, reject) {
+
+                const reader = new FileReader();
+
+                reader.onload = function() {
+
+                    const dataUrl = reader.result;
+
+                    resolve(dataUrl.split(",")[1]);
+
+                };
+
+                reader.onerror = function() {
+                    reject(new Error("Unable to read receipt file."));
+                };
+
+                reader.readAsDataURL(receiptFile);
+
+            }
+        );
+
+        const orderData = {
+
+            customerName: customerName,
+
+            customerEmail: customerEmail,
+
+            product: product,
+
+            price: price,
+
+            paymentAmount: paymentAmount,
+
+            receiptFileName: receiptFile.name,
+
+            receiptMimeType: receiptFile.type,
+
+            receiptBase64: receiptBase64
+
+        };
+
+        submitButton.textContent = "Submitting Order...";
+
         const response = await fetch(GOOGLE_SCRIPT_URL, {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "text/plain;charset=utf-8"
             },
+
             body: JSON.stringify(orderData)
+
         });
 
         if (!response.ok) {
-            throw new Error("Unable to contact the order server.");
+
+            throw new Error(
+                "Unable to contact the order server."
+            );
+
         }
 
         const result = await response.json();
 
         if (!result.success) {
-            throw new Error(result.message || "Order submission failed.");
+
+            throw new Error(
+                result.message || "Order submission failed."
+            );
+
         }
 
         successMessage.style.display = "block";
+
         paymentForm.reset();
 
     } catch (error) {
@@ -403,7 +554,8 @@ paymentForm.addEventListener("submit", async function(event) {
     } finally {
 
         submitButton.disabled = false;
-        submitButton.textContent = "Submit Payment Details";
+
+        submitButton.textContent = "Submit Order";
 
     }
 
