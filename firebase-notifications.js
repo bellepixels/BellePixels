@@ -2,6 +2,17 @@
 import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
+    getAuth
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    setDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
     getMessaging,
     getToken,
     onMessage,
@@ -10,8 +21,14 @@ import {
 
 const VAPID_KEY = "BL_Kc4f8Ftxw62PwHUQAijHBfkYw61ywQUdMxyUIABdpFCTt9mg8vAXjUHV-deB2Q3X98DME1WNotm3yu9DN80k";
 
+const ADMIN_UID = "9ryxdZJpptWbU3Ci5FhrRv8M5ok2";
+
 const SERVICE_WORKER_URL = "/BellePixels/firebase-messaging-sw.js";
 const SERVICE_WORKER_SCOPE = "/BellePixels/";
+
+const app = getApp();
+const auth = getAuth(app);
+const db = getFirestore(app);
 
 let messaging = null;
 
@@ -19,14 +36,19 @@ export async function enableBellePixelsNotifications() {
     let step = "Starting notification setup";
 
     try {
-        step = "Checking browser support";
+        step = "Checking admin authentication";
 
-        if (!("Notification" in window)) {
-            throw new Error("Notifications are not supported.");
+        const user = auth.currentUser;
+
+        if (!user || user.uid !== ADMIN_UID) {
+            throw new Error("Unauthorized admin account.");
         }
 
-        if (!("serviceWorker" in navigator)) {
-            throw new Error("Service Workers are not supported.");
+        step = "Checking browser support";
+
+        if (!("Notification" in window) ||
+            !("serviceWorker" in navigator)) {
+            throw new Error("Browser does not support notifications.");
         }
 
         if (!(await isSupported())) {
@@ -55,7 +77,7 @@ export async function enableBellePixelsNotifications() {
             }
         );
 
-        step = "Waiting for active Service Worker";
+        step = "Waiting for Service Worker";
 
         const readyRegistration = await navigator.serviceWorker.ready;
 
@@ -69,26 +91,40 @@ export async function enableBellePixelsNotifications() {
 
         step = "Initializing Firebase Messaging";
 
-        messaging = getMessaging(getApp());
+        messaging = getMessaging(app);
 
-        step = "Generating Firebase registration token";
+        step = "Generating FCM token";
 
         const token = await getToken(messaging, {
             vapidKey: VAPID_KEY,
-            serviceWorkerRegistration: readyRegistration
+            serviceWorkerRegistration: registration
         });
 
         if (!token) {
-            throw new Error("Firebase returned an empty token.");
+            throw new Error("FCM token generation failed.");
         }
 
-        console.log("BellePixels FCM registration successful.");
+        step = "Saving secure device registration";
+
+        await setDoc(
+            doc(db, "admin_devices", user.uid),
+            {
+                userId: user.uid,
+                fcmToken: token,
+                deviceName: navigator.userAgent,
+                platform: "Web",
+                updatedAt: serverTimestamp()
+            },
+            { merge: true }
+        );
+
+        console.log("BellePixels device registration saved.");
 
         return token;
 
     } catch (error) {
         console.error(
-            "BellePixels notification setup failed at:",
+            "Notification setup failed at:",
             step,
             error
         );
@@ -103,7 +139,7 @@ export async function listenForBellePixelsMessages(callback) {
             throw new Error("Firebase Messaging is not supported.");
         }
 
-        messaging = messaging || getMessaging(getApp());
+        messaging = messaging || getMessaging(app);
 
         return onMessage(messaging, (payload) => {
             console.log("BellePixels foreground message:", payload);
