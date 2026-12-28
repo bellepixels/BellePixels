@@ -110,6 +110,11 @@ header {
 
 .primary-btn:hover { opacity: .9; }
 
+.primary-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .message {
     font-size: 13px;
     margin-top: 15px;
@@ -234,7 +239,6 @@ footer {
 
 <main class="container">
 
-    <!-- LOGIN -->
     <section class="login-card" id="loginSection">
         <h1>Welcome Back!</h1>
         <p class="subtitle">Sign in to your BellePixels admin account.</p>
@@ -242,16 +246,24 @@ footer {
         <form id="loginForm">
             <div class="field">
                 <label for="email">Admin Email</label>
-                <input type="email" id="email"
-                       placeholder="Enter admin email"
-                       required autocomplete="username">
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter admin email"
+                    required
+                    autocomplete="username"
+                >
             </div>
 
             <div class="field">
                 <label for="password">Password</label>
-                <input type="password" id="password"
-                       placeholder="Enter password"
-                       required autocomplete="current-password">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter password"
+                    required
+                    autocomplete="current-password"
+                >
             </div>
 
             <button class="primary-btn" type="submit" id="loginButton">
@@ -262,7 +274,6 @@ footer {
         </form>
     </section>
 
-    <!-- DASHBOARD -->
     <section class="dashboard" id="dashboardSection">
 
         <div class="welcome">
@@ -328,8 +339,10 @@ footer {
 </footer>
 
 <script type="module">
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
     getAuth,
@@ -337,11 +350,6 @@ import {
     onAuthStateChanged,
     signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-    enableBellePixelsNotifications,
-    listenForBellePixelsMessages
-} from "./firebase-notifications.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCarfmeJtkt0XN8tnBJd5K3yHtT-MLQLSU",
@@ -353,28 +361,41 @@ const firebaseConfig = {
     measurementId: "G-XL41RXFY2D"
 };
 
+// FIREBASE INITIALIZATION
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
+// ELEMENTS
 const loginSection = document.getElementById("loginSection");
 const dashboardSection = document.getElementById("dashboardSection");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 const loginButton = document.getElementById("loginButton");
 
-let notificationsReady = false;
+const notificationButton = document.getElementById("enableNotifications");
+const notificationStatus = document.getElementById("notificationStatus");
 
+let notificationsReady = false;
+let messageListenerStarted = false;
+
+// AUTHENTICATION STATE
 onAuthStateChanged(auth, (user) => {
+
     if (user) {
         loginSection.style.display = "none";
         dashboardSection.style.display = "block";
+        loginMessage.textContent = "";
+
     } else {
         loginSection.style.display = "block";
         dashboardSection.style.display = "none";
     }
+
 });
 
+// LOGIN
 loginForm.addEventListener("submit", async (event) => {
+
     event.preventDefault();
 
     const email = document.getElementById("email").value.trim();
@@ -385,69 +406,114 @@ loginForm.addEventListener("submit", async (event) => {
     loginMessage.textContent = "";
 
     try {
+
         await signInWithEmailAndPassword(auth, email, password);
+
         loginMessage.textContent = "";
+
     } catch (error) {
+
+        console.error("Login error:", error);
+
+        const messages = {
+            "auth/invalid-email": "Please enter a valid email address.",
+            "auth/user-not-found": "Admin account was not found.",
+            "auth/wrong-password": "Incorrect password. Please try again.",
+            "auth/invalid-credential": "Incorrect email or password.",
+            "auth/too-many-requests": "Too many attempts. Please try again later.",
+            "auth/network-request-failed": "Network error. Check your internet connection.",
+            "auth/user-disabled": "This account has been disabled."
+        };
+
         loginMessage.textContent =
-            "Login failed. Please check your email and password.";
+            messages[error.code] ||
+            "Login error: " + (error.message || "Please try again.");
+
     } finally {
+
         loginButton.disabled = false;
         loginButton.textContent = "Sign In";
+
     }
+
 });
 
+// LOGOUT
 document.getElementById("logoutButton").addEventListener("click", async () => {
+
     try {
         await signOut(auth);
+        notificationsReady = false;
+        messageListenerStarted = false;
+
     } catch (error) {
         console.error("Logout error:", error);
     }
+
 });
 
-document.getElementById("enableNotifications").addEventListener("click", async () => {
-    const status = document.getElementById("notificationStatus");
-    const button = document.getElementById("enableNotifications");
+// ENABLE NOTIFICATIONS
+notificationButton.addEventListener("click", async () => {
 
     if (!auth.currentUser) {
-        status.textContent = "Please sign in first.";
+        notificationStatus.textContent = "Please sign in first.";
         return;
     }
 
-    button.disabled = true;
-    button.textContent = "Connecting...";
+    notificationButton.disabled = true;
+    notificationButton.textContent = "Connecting...";
 
     try {
-        const token = await enableBellePixelsNotifications();
 
-        await listenForBellePixelsMessages((payload) => {
-            const title = payload.notification?.title || "BellePixels";
-            const body = payload.notification?.body || "You have a new notification.";
+        // LOAD NOTIFICATION MODULE ONLY WHEN NEEDED
+        const notificationModule = await import("./firebase-notifications.js");
 
-            if (Notification.permission === "granted") {
-                new Notification(title, { body });
-            }
-        });
+        await notificationModule.enableBellePixelsNotifications();
+
+        if (!messageListenerStarted) {
+
+            await notificationModule.listenForBellePixelsMessages((payload) => {
+
+                const title =
+                    payload.notification?.title || "BellePixels";
+
+                const body =
+                    payload.notification?.body ||
+                    "You have a new notification.";
+
+                if (Notification.permission === "granted") {
+                    new Notification(title, { body });
+                }
+
+            });
+
+            messageListenerStarted = true;
+        }
 
         notificationsReady = true;
 
-        status.textContent =
-            "Firebase device registration successful! " +
-            "Your device token has been generated. " +
-            "Secure token storage and automatic order alerts are the next steps.";
-
-        console.log("FCM registration token:", token);
+        notificationStatus.textContent =
+            "Firebase device registration successful! Your device registration has been saved.";
 
     } catch (error) {
+
         console.error("Notification setup error:", error);
-        status.textContent = error.message ||
-            "Unable to connect Firebase notifications.";
+
+        notificationStatus.textContent =
+            error.message || "Unable to connect Firebase notifications.";
+
     } finally {
-        button.disabled = false;
-        button.textContent = notificationsReady
+
+        notificationButton.disabled = false;
+
+        notificationButton.textContent = notificationsReady
             ? "Notifications Enabled"
             : "Enable Phone Notifications";
+
     }
+
 });
+
 </script>
 
 </body>
