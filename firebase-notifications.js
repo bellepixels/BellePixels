@@ -16,28 +16,37 @@ const SERVICE_WORKER_SCOPE = "/BellePixels/";
 let messaging = null;
 
 export async function enableBellePixelsNotifications() {
+    let step = "Starting notification setup";
+
     try {
+        step = "Checking browser support";
+
         if (!("Notification" in window)) {
-            throw new Error("Browser notifications are not supported.");
+            throw new Error("Notifications are not supported.");
         }
 
         if (!("serviceWorker" in navigator)) {
-            throw new Error("Service Workers are not supported in this browser.");
+            throw new Error("Service Workers are not supported.");
         }
 
         if (!(await isSupported())) {
-            throw new Error("Firebase Messaging is not supported in this browser.");
+            throw new Error("Firebase Messaging is not supported.");
         }
 
-        const permission = await Notification.requestPermission();
+        step = "Checking notification permission";
+
+        let permission = Notification.permission;
 
         if (permission !== "granted") {
-            throw new Error(
-                "Notification permission was not granted. Please allow notifications in your browser settings."
-            );
+            permission = await Notification.requestPermission();
         }
 
-        // Register BellePixels Service Worker
+        if (permission !== "granted") {
+            throw new Error("Notification permission was denied.");
+        }
+
+        step = "Registering Service Worker";
+
         const registration = await navigator.serviceWorker.register(
             SERVICE_WORKER_URL,
             {
@@ -46,40 +55,45 @@ export async function enableBellePixelsNotifications() {
             }
         );
 
-        // Wait until the Service Worker is active
-       const token = await getToken(messaging, {
-    vapidKey: VAPID_KEY,
-    serviceWorkerRegistration: registration
-});
+        step = "Waiting for active Service Worker";
+
+        const readyRegistration = await navigator.serviceWorker.ready;
 
         if (!readyRegistration.active) {
-            throw new Error(
-                "Service Worker is not active yet. Please refresh and try again."
-            );
+            throw new Error("Service Worker is not active.");
         }
 
-        // Initialize Firebase Messaging
+        if (readyRegistration.scope !== registration.scope) {
+            throw new Error("Service Worker scope mismatch.");
+        }
+
+        step = "Initializing Firebase Messaging";
+
         messaging = getMessaging(getApp());
 
-        // Generate Firebase device token
+        step = "Generating Firebase registration token";
+
         const token = await getToken(messaging, {
             vapidKey: VAPID_KEY,
             serviceWorkerRegistration: readyRegistration
         });
 
         if (!token) {
-            throw new Error(
-                "No Firebase registration token was generated."
-            );
+            throw new Error("Firebase returned an empty token.");
         }
 
-        console.log("BellePixels FCM Token:", token);
+        console.log("BellePixels FCM registration successful.");
 
         return token;
 
     } catch (error) {
-        console.error("BellePixels notification error:", error);
-        throw error;
+        console.error(
+            "BellePixels notification setup failed at:",
+            step,
+            error
+        );
+
+        throw new Error(step + ": " + error.message);
     }
 }
 
