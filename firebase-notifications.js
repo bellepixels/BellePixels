@@ -26,17 +26,26 @@ const ADMIN_UID = "9ryxdZJpptWbU3Ci5FhrRv8M5ok2";
 const SERVICE_WORKER_URL = "/BellePixels/firebase-messaging-sw.js";
 const SERVICE_WORKER_SCOPE = "/BellePixels/";
 
-const app = getApp();
-const auth = getAuth(app);
-const db = getFirestore(app);
-
 let messaging = null;
+
+function getFirebaseServices() {
+    const app = getApp();
+
+    return {
+        auth: getAuth(app),
+        db: getFirestore(app),
+        messaging: getMessaging(app)
+    };
+}
 
 export async function enableBellePixelsNotifications() {
     let step = "Starting notification setup";
 
     try {
         step = "Checking admin authentication";
+
+        const { auth, db, messaging: firebaseMessaging } =
+            getFirebaseServices();
 
         const user = auth.currentUser;
 
@@ -81,19 +90,14 @@ export async function enableBellePixelsNotifications() {
 
         const readyRegistration = await navigator.serviceWorker.ready;
 
-        if (!readyRegistration.active) {
-            throw new Error("Service Worker is not active.");
+        if (!readyRegistration.active ||
+            readyRegistration.scope !== registration.scope) {
+            throw new Error("Service Worker is not active or scope does not match.");
         }
-
-        if (readyRegistration.scope !== registration.scope) {
-            throw new Error("Service Worker scope mismatch.");
-        }
-
-        step = "Initializing Firebase Messaging";
-
-        messaging = getMessaging(app);
 
         step = "Generating FCM token";
+
+        messaging = firebaseMessaging;
 
         const token = await getToken(messaging, {
             vapidKey: VAPID_KEY,
@@ -104,7 +108,7 @@ export async function enableBellePixelsNotifications() {
             throw new Error("FCM token generation failed.");
         }
 
-        step = "Saving secure device registration";
+        step = "Saving device registration";
 
         await setDoc(
             doc(db, "admin_devices", user.uid),
@@ -120,15 +124,10 @@ export async function enableBellePixelsNotifications() {
 
         console.log("BellePixels device registration saved.");
 
-        return token;
+        return true;
 
     } catch (error) {
-        console.error(
-            "Notification setup failed at:",
-            step,
-            error
-        );
-
+        console.error("Notification setup failed at:", step, error);
         throw new Error(step + ": " + error.message);
     }
 }
@@ -139,12 +138,10 @@ export async function listenForBellePixelsMessages(callback) {
             throw new Error("Firebase Messaging is not supported.");
         }
 
+        const app = getApp();
         messaging = messaging || getMessaging(app);
 
-        return onMessage(messaging, (payload) => {
-            console.log("BellePixels foreground message:", payload);
-            callback(payload);
-        });
+        return onMessage(messaging, callback);
 
     } catch (error) {
         console.error("Message listener error:", error);
