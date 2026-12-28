@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BellePixels | Admin Dashboard</title>
+
+<style>
+:root {
+    --sage: #A8B8A0;
+    --sage-dark: #6F846B;
+    --cream: #F9F6EF;
+    --peach: #EBC9B8;
+    --text: #354234;
+    --white: #ffffff;
+    --line: #e5e9e1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--cream);
+    color: var(--text);
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+header {
+    background: var(--white);
+    padding: 18px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--sage-dark);
+}
+
+.header-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #82907d;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+.login-card {
+    max-width: 420px;
+    margin: 75px auto;
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(40,60,40,.07);
+}
+
+.login-card h1 {
+    margin-top: 0;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #849080;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.field input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    outline: none;
+}
+
+.field input:focus {
+    border-color: var(--sage-dark);
+}
+
+.primary-btn {
+    width: 100%;
+    border: none;
+    padding: 14px;
+    border-radius: 9px;
+    background: var(--sage-dark);
+    color: white;
+    font-weight: bold;
+}
+
+.primary-btn:hover {
+    opacity: .9;
+}
+
+.message {
+    font-size: 13px;
+    margin-top: 15px;
+    text-align: center;
+    color: #a04d43;
+    line-height: 1.5;
+}
+
+.dashboard {
+    display: none;
+}
+
+.welcome {
+    margin-bottom: 28px;
+}
+
+.welcome h1 {
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #849080;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.action-btn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 9px;
+    background: var(--sage-dark);
+    color: white;
+    font-weight: bold;
+}
+
+.logout-btn {
+    background: var(--peach);
+    color: #553d32;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 23px;
+    border: 1px solid var(--line);
+}
+
+.stat-card p {
+    color: #849080;
+    font-size: 13px;
+}
+
+.stat-card h2 {
+    font-size: 28px;
+    margin: 10px 0 0;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    margin-top: 0;
+    font-size: 19px;
+}
+
+.status {
+    display: inline-block;
+    background: #f4eee5;
+    color: #826b50;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.notice {
+    background: #f4f7f1;
+    padding: 18px;
+    border-radius: 10px;
+    color: #64735f;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    color: #929b8d;
+    font-size: 12px;
+    padding: 30px 15px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 16px 5%;
+    }
+
+    .header-label {
+        font-size: 9px;
+    }
+
+    .container {
+        margin-top: 28px;
+    }
+
+    .login-card {
+        margin: 45px auto;
+        padding: 25px;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Belle<span>Pixels</span></div>
+    <div class="header-label">ADMIN DASHBOARD</div>
+</header>
+
+<main class="container">
+
+    <!-- LOGIN -->
+    <section class="login-card" id="loginSection">
+        <h1>Welcome Back!</h1>
+        <p class="subtitle">Sign in to your BellePixels admin account.</p>
+
+        <form id="loginForm">
+            <div class="field">
+                <label for="email">Admin Email</label>
+                <input type="email" id="email"
+                       placeholder="Enter admin email"
+                       required autocomplete="username">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                       placeholder="Enter password"
+                       required autocomplete="current-password">
+            </div>
+
+            <button class="primary-btn" type="submit" id="loginButton">
+                Sign In
+            </button>
+
+            <p class="message" id="loginMessage"></p>
+        </form>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="dashboard" id="dashboardSection">
+
+        <div class="welcome">
+            <h1>Admin Dashboard</h1>
+            <p>Welcome to your BellePixels order management area.</p>
+        </div>
+
+        <div class="actions">
+            <button class="action-btn" id="enableNotifications">
+                Enable Phone Notifications
+            </button>
+
+            <button class="action-btn logout-btn" id="logoutButton">
+                Logout
+            </button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <p>Total Orders</p>
+                <h2>—</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>New Orders</p>
+                <h2>—</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Payment Status</p>
+                <h2>—</h2>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Order Notifications</h2>
+            <p><span class="status">Connection Pending</span></p>
+
+            <div class="notice">
+                Your order notification panel will appear here once
+                the secure order connection has been configured.
+                Your existing email and spreadsheet order system
+                will remain unchanged.
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Phone Notifications</h2>
+            <div class="notice" id="notificationStatus">
+                Enable notifications to begin setting up phone alerts.
+                Push notification delivery still requires the secure
+                Firebase messaging connection.
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 BellePixels. All rights reserved.
+    <br><br>
+    Create Beautifully. Celebrate Meaningfully.
+</footer>
+
+<script type="module">
+import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCarfmeJtkt0XN8tnBJd5K3yHtT-MLQLSU",
+    authDomain: "bellepixels.firebaseapp.com",
+    projectId: "bellepixels",
+    storageBucket: "bellepixels.firebasestorage.app",
+    messagingSenderId: "357010143127",
+    appId: "1:357010143127:web:65c6ffeab99843f16976d2",
+    measurementId: "G-XL41RXFY2D"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const loginSection = document.getElementById("loginSection");
+const dashboardSection = document.getElementById("dashboardSection");
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("loginMessage");
+const loginButton = document.getElementById("loginButton");
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        loginSection.style.display = "none";
+        dashboardSection.style.display = "block";
+    } else {
+        loginSection.style.display = "block";
+        dashboardSection.style.display = "none";
+    }
+});
+
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in...";
+    loginMessage.textContent = "";
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginMessage.textContent = "";
+    } catch (error) {
+        loginMessage.textContent =
+            "Login failed. Please check your email and password.";
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Sign In";
+    }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    await signOut(auth);
+});
+
+document.getElementById("enableNotifications").addEventListener("click", async () => {
+    const status = document.getElementById("notificationStatus");
+
+    if (!("Notification" in window)) {
+        status.textContent =
+            "This browser does not support notifications.";
+        return;
+    }
+
+    try {
+        const permission = await Notification.requestPermission();
+
+        if (permission === "granted") {
+            status.textContent =
+                "Browser notification permission granted. " +
+                "The Firebase push connection still needs to be completed.";
+        } else {
+            status.textContent =
+                "Notification permission was not granted. " +
+                "You can enable it in your browser settings.";
+        }
+    } catch (error) {
+        status.textContent =
+            "Unable to request notification permission.";
+    }
+});
+</script>
+
+</body>
+</html>
