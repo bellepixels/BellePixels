@@ -17,9 +17,7 @@
     --line: #e5e9e1;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -28,13 +26,8 @@ body {
     color: var(--text);
 }
 
-button, input {
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-}
+button, input { font: inherit; }
+button { cursor: pointer; }
 
 header {
     background: var(--white);
@@ -51,9 +44,7 @@ header {
     letter-spacing: 1px;
 }
 
-.logo span {
-    color: var(--sage-dark);
-}
+.logo span { color: var(--sage-dark); }
 
 .header-label {
     font-size: 12px;
@@ -88,9 +79,7 @@ header {
     margin-bottom: 28px;
 }
 
-.field {
-    margin-bottom: 18px;
-}
+.field { margin-bottom: 18px; }
 
 .field label {
     display: block;
@@ -107,9 +96,7 @@ header {
     outline: none;
 }
 
-.field input:focus {
-    border-color: var(--sage-dark);
-}
+.field input:focus { border-color: var(--sage-dark); }
 
 .primary-btn {
     width: 100%;
@@ -121,9 +108,7 @@ header {
     font-weight: bold;
 }
 
-.primary-btn:hover {
-    opacity: .9;
-}
+.primary-btn:hover { opacity: .9; }
 
 .message {
     font-size: 13px;
@@ -133,21 +118,11 @@ header {
     line-height: 1.5;
 }
 
-.dashboard {
-    display: none;
-}
+.dashboard { display: none; }
 
-.welcome {
-    margin-bottom: 28px;
-}
-
-.welcome h1 {
-    margin-bottom: 8px;
-}
-
-.welcome p {
-    color: #849080;
-}
+.welcome { margin-bottom: 28px; }
+.welcome h1 { margin-bottom: 8px; }
+.welcome p { color: #849080; }
 
 .actions {
     display: flex;
@@ -163,6 +138,11 @@ header {
     background: var(--sage-dark);
     color: white;
     font-weight: bold;
+}
+
+.action-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
 }
 
 .logout-btn {
@@ -233,26 +213,14 @@ footer {
 }
 
 @media(max-width:600px) {
-    header {
-        padding: 16px 5%;
-    }
-
-    .header-label {
-        font-size: 9px;
-    }
-
-    .container {
-        margin-top: 28px;
-    }
-
+    header { padding: 16px 5%; }
+    .header-label { font-size: 9px; }
+    .container { margin-top: 28px; }
     .login-card {
         margin: 45px auto;
         padding: 25px;
     }
-
-    .panel {
-        padding: 20px;
-    }
+    .panel { padding: 20px; }
 }
 </style>
 </head>
@@ -344,9 +312,8 @@ footer {
         <div class="panel">
             <h2>Phone Notifications</h2>
             <div class="notice" id="notificationStatus">
-                Enable notifications to begin setting up phone alerts.
-                Push notification delivery still requires the secure
-                Firebase messaging connection.
+                Enable notifications to connect this device to
+                Firebase Cloud Messaging.
             </div>
         </div>
 
@@ -362,7 +329,7 @@ footer {
 
 <script type="module">
 import { initializeApp }
-    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
     getAuth,
@@ -370,6 +337,11 @@ import {
     onAuthStateChanged,
     signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+    enableBellePixelsNotifications,
+    listenForBellePixelsMessages
+} from "./firebase-notifications.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCarfmeJtkt0XN8tnBJd5K3yHtT-MLQLSU",
@@ -389,6 +361,8 @@ const dashboardSection = document.getElementById("dashboardSection");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 const loginButton = document.getElementById("loginButton");
+
+let notificationsReady = false;
 
 onAuthStateChanged(auth, (user) => {
     if (user) {
@@ -423,33 +397,55 @@ loginForm.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("logoutButton").addEventListener("click", async () => {
-    await signOut(auth);
+    try {
+        await signOut(auth);
+    } catch (error) {
+        console.error("Logout error:", error);
+    }
 });
 
 document.getElementById("enableNotifications").addEventListener("click", async () => {
     const status = document.getElementById("notificationStatus");
+    const button = document.getElementById("enableNotifications");
 
-    if (!("Notification" in window)) {
-        status.textContent =
-            "This browser does not support notifications.";
+    if (!auth.currentUser) {
+        status.textContent = "Please sign in first.";
         return;
     }
 
-    try {
-        const permission = await Notification.requestPermission();
+    button.disabled = true;
+    button.textContent = "Connecting...";
 
-        if (permission === "granted") {
-            status.textContent =
-                "Browser notification permission granted. " +
-                "The Firebase push connection still needs to be completed.";
-        } else {
-            status.textContent =
-                "Notification permission was not granted. " +
-                "You can enable it in your browser settings.";
-        }
-    } catch (error) {
+    try {
+        const token = await enableBellePixelsNotifications();
+
+        await listenForBellePixelsMessages((payload) => {
+            const title = payload.notification?.title || "BellePixels";
+            const body = payload.notification?.body || "You have a new notification.";
+
+            if (Notification.permission === "granted") {
+                new Notification(title, { body });
+            }
+        });
+
+        notificationsReady = true;
+
         status.textContent =
-            "Unable to request notification permission.";
+            "Firebase device registration successful! " +
+            "Your device token has been generated. " +
+            "Secure token storage and automatic order alerts are the next steps.";
+
+        console.log("FCM registration token:", token);
+
+    } catch (error) {
+        console.error("Notification setup error:", error);
+        status.textContent = error.message ||
+            "Unable to connect Firebase notifications.";
+    } finally {
+        button.disabled = false;
+        button.textContent = notificationsReady
+            ? "Notifications Enabled"
+            : "Enable Phone Notifications";
     }
 });
 </script>
