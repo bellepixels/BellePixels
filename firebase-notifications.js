@@ -47,7 +47,10 @@ export async function enableBellePixelsNotifications() {
         );
 
         // Wait until the Service Worker is active
-        const readyRegistration = await navigator.serviceWorker.ready;
+       const token = await getToken(messaging, {
+    vapidKey: VAPID_KEY,
+    serviceWorkerRegistration: registration
+});
 
         if (!readyRegistration.active) {
             throw new Error(
