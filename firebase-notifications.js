@@ -64,18 +64,24 @@ export async function enableBellePixelsNotifications() {
             throw new Error("Firebase Messaging is not supported.");
         }
 
-        step = "Checking notification permission";
+       step = "Checking notification permission";
 
-        let permission = Notification.permission;
+console.log("Current permission:", Notification.permission);
 
-        if (permission !== "granted") {
-            permission = await Notification.requestPermission();
-        }
+let permission = Notification.permission;
 
-        if (permission !== "granted") {
-            throw new Error("Notification permission was denied.");
-        }
+if (permission === "default") {
+    permission = await Notification.requestPermission();
+}
 
+console.log("Permission after request:", permission);
+
+if (permission !== "granted") {
+    throw new Error(
+        "Notification permission status: " + permission +
+        ". Please allow notifications in Chrome Site Settings."
+    );
+}
         step = "Registering Service Worker";
 
         const registration = await navigator.serviceWorker.register(
