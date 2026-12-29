@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,9 +14,14 @@
     --text: #354234;
     --white: #ffffff;
     --line: #e5e9e1;
+    --muted: #849080;
+    --green: #eaf3e7;
+    --red: #fff0ed;
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -26,16 +30,24 @@ body {
     color: var(--text);
 }
 
-button, input { font: inherit; }
-button { cursor: pointer; }
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
 
 header {
-    background: var(--white);
-    padding: 18px 7%;
+    background: #fff;
+    padding: 17px 6%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 5;
 }
 
 .logo {
@@ -44,48 +56,52 @@ header {
     letter-spacing: 1px;
 }
 
-.logo span { color: var(--sage-dark); }
+.logo span {
+    color: var(--sage-dark);
+}
 
 .header-label {
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 2px;
     color: #82907d;
 }
 
 .container {
-    max-width: 1100px;
-    margin: 45px auto;
+    max-width: 1200px;
+    margin: 32px auto;
     padding: 0 20px;
 }
 
 .login-card {
     max-width: 420px;
-    margin: 75px auto;
-    background: white;
-    padding: 35px;
+    margin: 65px auto;
+    background: #fff;
+    padding: 32px;
     border-radius: 18px;
     box-shadow: 0 8px 30px rgba(40,60,40,.07);
 }
 
 .login-card h1 {
-    margin-top: 0;
     text-align: center;
+    margin-top: 0;
 }
 
 .subtitle {
     text-align: center;
-    color: #849080;
+    color: var(--muted);
     font-size: 14px;
-    margin-bottom: 28px;
+    margin-bottom: 26px;
 }
 
-.field { margin-bottom: 18px; }
+.field {
+    margin-bottom: 16px;
+}
 
 .field label {
     display: block;
     font-size: 13px;
     font-weight: bold;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
 }
 
 .field input {
@@ -96,58 +112,29 @@ header {
     outline: none;
 }
 
-.field input:focus { border-color: var(--sage-dark); }
+.field input:focus {
+    border-color: var(--sage-dark);
+}
+
+.primary-btn,
+.action-btn {
+    border: none;
+    padding: 12px 17px;
+    border-radius: 9px;
+    background: var(--sage-dark);
+    color: white;
+    font-weight: bold;
+}
 
 .primary-btn {
     width: 100%;
-    border: none;
     padding: 14px;
-    border-radius: 9px;
-    background: var(--sage-dark);
-    color: white;
-    font-weight: bold;
 }
 
-.primary-btn:hover { opacity: .9; }
-
-.primary-btn:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.message {
-    font-size: 13px;
-    margin-top: 15px;
-    text-align: center;
-    color: #a04d43;
-    line-height: 1.5;
-}
-
-.dashboard { display: none; }
-
-.welcome { margin-bottom: 28px; }
-.welcome h1 { margin-bottom: 8px; }
-.welcome p { color: #849080; }
-
-.actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 25px 0;
-}
-
-.action-btn {
-    padding: 12px 18px;
-    border: none;
-    border-radius: 9px;
-    background: var(--sage-dark);
-    color: white;
-    font-weight: bold;
-}
-
+.primary-btn:disabled,
 .action-btn:disabled {
     opacity: .6;
-    cursor: not-allowed;
+    cursor: wait;
 }
 
 .logout-btn {
@@ -155,77 +142,256 @@ header {
     color: #553d32;
 }
 
-.stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 18px;
-    margin-bottom: 25px;
+.message {
+    font-size: 13px;
+    margin-top: 14px;
+    text-align: center;
+    color: #a04d43;
+    line-height: 1.5;
 }
 
-.stat-card {
-    background: white;
-    border-radius: 15px;
-    padding: 23px;
+.dashboard {
+    display: none;
+}
+
+.welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.welcome h1 {
+    margin: 0 0 7px;
+}
+
+.welcome p {
+    color: var(--muted);
+    margin: 0;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-card,
+.panel {
+    background: #fff;
     border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 21px;
 }
 
 .stat-card p {
-    color: #849080;
+    color: var(--muted);
     font-size: 13px;
+    margin: 0;
 }
 
 .stat-card h2 {
-    font-size: 28px;
+    font-size: 27px;
     margin: 10px 0 0;
 }
 
 .panel {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    border: 1px solid var(--line);
     margin-bottom: 20px;
 }
 
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
 .panel h2 {
-    margin-top: 0;
-    font-size: 19px;
+    font-size: 18px;
+    margin: 0 0 15px;
+}
+
+.panel-head h2 {
+    margin: 0;
 }
 
 .status {
     display: inline-block;
     background: #f4eee5;
     color: #826b50;
-    padding: 7px 12px;
+    padding: 6px 11px;
     border-radius: 20px;
     font-size: 12px;
 }
 
+.status.connected {
+    background: var(--green);
+    color: #486743;
+}
+
+.status.error {
+    background: var(--red);
+    color: #9a4b3d;
+}
+
 .notice {
     background: #f4f7f1;
-    padding: 18px;
+    padding: 15px;
     border-radius: 10px;
     color: #64735f;
-    line-height: 1.6;
-    font-size: 14px;
+    line-height: 1.5;
+    font-size: 13px;
+    margin-top: 14px;
+}
+
+.tools {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+}
+
+.tools input,
+.tools select {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    min-width: 150px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin-top: 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+}
+
+th, td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+
+th {
+    color: #788473;
+    font-size: 12px;
+    background: #fafbf8;
+}
+
+td {
+    vertical-align: top;
+}
+
+.pill {
+    display: inline-block;
+    border-radius: 18px;
+    padding: 5px 9px;
+    font-size: 11px;
+    background: #f4eee5;
+    color: #826b50;
+}
+
+.pill.paid,
+.pill.delivered {
+    background: #eaf3e7;
+    color: #486743;
+}
+
+.pill.pending {
+    background: #fff3df;
+    color: #8c6b2f;
+}
+
+.pill.new {
+    background: #eaf0f9;
+    color: #4e6485;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 28px;
+}
+
+.new-alert {
+    display: none;
+    background: #eaf3e7;
+    border: 1px solid #d5e4ce;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin: 0 0 16px;
+    font-weight: bold;
+    color: #486743;
+}
+
+.new-alert.show {
+    display: block;
+}
+
+.small {
+    font-size: 12px;
+    color: var(--muted);
 }
 
 footer {
     text-align: center;
     color: #929b8d;
     font-size: 12px;
-    padding: 30px 15px;
+    padding: 28px 15px;
 }
 
-@media(max-width:600px) {
-    header { padding: 16px 5%; }
-    .header-label { font-size: 9px; }
-    .container { margin-top: 28px; }
-    .login-card {
-        margin: 45px auto;
-        padding: 25px;
+@media(max-width:850px) {
+    .stats {
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
     }
-    .panel { padding: 20px; }
+}
+
+@media(max-width:550px) {
+    header {
+        padding: 15px 5%;
+    }
+
+    .header-label {
+        font-size: 9px;
+    }
+
+    .container {
+        margin-top: 24px;
+    }
+
+    .login-card {
+        margin: 35px auto;
+        padding: 24px;
+    }
+
+    .stat-card,
+    .panel {
+        padding: 17px;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat-card h2 {
+        font-size: 24px;
+    }
 }
 </style>
 </head>
@@ -239,96 +405,194 @@ footer {
 
 <main class="container">
 
-    <section class="login-card" id="loginSection">
-        <h1>Welcome Back!</h1>
-        <p class="subtitle">Sign in to your BellePixels admin account.</p>
+<section class="login-card" id="loginSection">
 
-        <form id="loginForm">
-            <div class="field">
-                <label for="email">Admin Email</label>
-                <input
-                    type="email"
-                    id="email"
-                    placeholder="Enter admin email"
-                    required
-                    autocomplete="username"
-                >
-            </div>
+    <h1>Welcome Back!</h1>
 
-            <div class="field">
-                <label for="password">Password</label>
-                <input
-                    type="password"
-                    id="password"
-                    placeholder="Enter password"
-                    required
-                    autocomplete="current-password"
-                >
-            </div>
+    <p class="subtitle">
+        Sign in to your BellePixels admin account.
+    </p>
 
-            <button class="primary-btn" type="submit" id="loginButton">
-                Sign In
-            </button>
+    <form id="loginForm">
 
-            <p class="message" id="loginMessage"></p>
-        </form>
-    </section>
+        <div class="field">
+            <label for="email">Admin Email</label>
 
-    <section class="dashboard" id="dashboardSection">
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter admin email"
+                required
+                autocomplete="username"
+            >
+        </div>
 
-        <div class="welcome">
-            <h1>Admin Dashboard</h1>
-            <p>Welcome to your BellePixels order management area.</p>
+        <div class="field">
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter password"
+                required
+                autocomplete="current-password"
+            >
+        </div>
+
+        <button
+            class="primary-btn"
+            type="submit"
+            id="loginButton"
+        >
+            Sign In
+        </button>
+
+        <p class="message" id="loginMessage"></p>
+
+    </form>
+
+</section>
+
+<section class="dashboard" id="dashboardSection">
+
+    <div class="welcome">
+
+        <div>
+            <h1>Order Management</h1>
+
+            <p>
+                Manage BellePixels orders, payments, and digital delivery.
+            </p>
         </div>
 
         <div class="actions">
-            <button class="action-btn" id="enableNotifications">
-                Enable Phone Notifications
+
+            <button class="action-btn" id="refreshButton">
+                ↻ Refresh Orders
             </button>
 
             <button class="action-btn logout-btn" id="logoutButton">
                 Logout
             </button>
+
         </div>
 
-        <div class="stats">
-            <div class="stat-card">
-                <p>Total Orders</p>
-                <h2>—</h2>
-            </div>
+    </div>
 
-            <div class="stat-card">
-                <p>New Orders</p>
-                <h2>—</h2>
-            </div>
+    <div class="new-alert" id="newOrderAlert">
+        🔔 New order received! Check the order list below.
+    </div>
 
-            <div class="stat-card">
-                <p>Payment Status</p>
-                <h2>—</h2>
-            </div>
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Orders</p>
+            <h2 id="totalOrders">—</h2>
         </div>
 
-        <div class="panel">
-            <h2>Order Notifications</h2>
-            <p><span class="status">Connection Pending</span></p>
-
-            <div class="notice">
-                Your order notification panel will appear here once
-                the secure order connection has been configured.
-                Your existing email and spreadsheet order system
-                will remain unchanged.
-            </div>
+        <div class="stat-card">
+            <p>New / Pending Orders</p>
+            <h2 id="newOrders">—</h2>
         </div>
 
-        <div class="panel">
-            <h2>Phone Notifications</h2>
-            <div class="notice" id="notificationStatus">
-                Enable notifications to connect this device to
-                Firebase Cloud Messaging.
-            </div>
+        <div class="stat-card">
+            <p>Paid Orders</p>
+            <h2 id="paidOrders">—</h2>
         </div>
 
-    </section>
+        <div class="stat-card">
+            <p>Total Sales (Paid)</p>
+            <h2 id="totalSales">—</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-head">
+
+            <h2>Orders</h2>
+
+            <span class="status" id="connectionStatus">
+                Not connected
+            </span>
+
+        </div>
+
+        <div class="notice" id="connectionNotice">
+            Dashboard connection is not configured yet.
+            Add your deployed Google Apps Script Web App URL
+            in the code before using the live order view.
+        </div>
+
+        <div class="tools">
+
+            <input
+                id="searchOrders"
+                type="search"
+                placeholder="Search customer, email, product…"
+            >
+
+            <select id="statusFilter">
+
+                <option value="all">All statuses</option>
+                <option value="new">New / Pending</option>
+                <option value="paid">Paid</option>
+                <option value="delivered">Delivered</option>
+
+            </select>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Order / Date</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Delivery</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ordersBody">
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Waiting for spreadsheet connection…
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="small" id="lastUpdated">
+            Not synced yet
+        </p>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Dashboard Alerts</h2>
+
+        <div class="notice">
+            New-order alerts appear here while this dashboard is open.
+            The page checks the order feed every 10 seconds.
+            Browser alerts require this dashboard to remain open;
+            this is not a phone push notification service.
+        </div>
+
+    </div>
+
+</section>
 
 </main>
 
@@ -351,6 +615,9 @@ import {
     signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+// Firebase Auth is retained ONLY for admin sign-in.
+// Firebase Messaging / push notifications are removed.
+
 const firebaseConfig = {
     apiKey: "AIzaSyCarfmeJtkt0XN8tnBJd5K3yHtT-MLQLSU",
     authDomain: "bellepixels.firebaseapp.com",
@@ -361,158 +628,472 @@ const firebaseConfig = {
     measurementId: "G-XL41RXFY2D"
 };
 
-// FIREBASE INITIALIZATION
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// ELEMENTS
-const loginSection = document.getElementById("loginSection");
-const dashboardSection = document.getElementById("dashboardSection");
-const loginForm = document.getElementById("loginForm");
-const loginMessage = document.getElementById("loginMessage");
-const loginButton = document.getElementById("loginButton");
+// Replace this with your deployed Apps Script Web App URL.
+// The endpoint should return JSON in this format:
+//
+// {
+//   "success": true,
+//   "orders": [
+//     {
+//       "orderId": "...",
+//       "timestamp": "...",
+//       "customerName": "...",
+//       "email": "...",
+//       "product": "...",
+//       "amount": 79,
+//       "paymentStatus": "Pending",
+//       "deliveryStatus": "Pending"
+//     }
+//   ]
+// }
 
-const notificationButton = document.getElementById("enableNotifications");
-const notificationStatus = document.getElementById("notificationStatus");
+const SHEETS_API_URL =
+    "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
 
-let notificationsReady = false;
-let messageListenerStarted = false;
+const REFRESH_INTERVAL_MS = 10000;
 
-// AUTHENTICATION STATE
-onAuthStateChanged(auth, (user) => {
+const $ = id => document.getElementById(id);
+
+let previousOrderIds = new Set();
+let firstLoad = true;
+let refreshTimer = null;
+let allOrders = [];
+
+onAuthStateChanged(auth, user => {
+
+    $("loginSection").style.display =
+        user ? "none" : "block";
+
+    $("dashboardSection").style.display =
+        user ? "block" : "none";
 
     if (user) {
-        loginSection.style.display = "none";
-        dashboardSection.style.display = "block";
-        loginMessage.textContent = "";
+
+        loadOrders();
+
+        if (!refreshTimer) {
+            refreshTimer = setInterval(
+                loadOrders,
+                REFRESH_INTERVAL_MS
+            );
+        }
 
     } else {
-        loginSection.style.display = "block";
-        dashboardSection.style.display = "none";
+
+        if (refreshTimer) {
+            clearInterval(refreshTimer);
+            refreshTimer = null;
+        }
+
     }
 
 });
 
-// LOGIN
-loginForm.addEventListener("submit", async (event) => {
+$("loginForm").addEventListener("submit", async event => {
 
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    loginButton.disabled = true;
-    loginButton.textContent = "Signing in...";
-    loginMessage.textContent = "";
+    $("loginButton").disabled = true;
+    $("loginButton").textContent = "Signing in...";
+    $("loginMessage").textContent = "";
 
     try {
 
-        await signInWithEmailAndPassword(auth, email, password);
-
-        loginMessage.textContent = "";
+        await signInWithEmailAndPassword(
+            auth,
+            $("email").value.trim(),
+            $("password").value
+        );
 
     } catch (error) {
 
-        console.error("Login error:", error);
-
         const messages = {
-            "auth/invalid-email": "Please enter a valid email address.",
-            "auth/user-not-found": "Admin account was not found.",
-            "auth/wrong-password": "Incorrect password. Please try again.",
-            "auth/invalid-credential": "Incorrect email or password.",
-            "auth/too-many-requests": "Too many attempts. Please try again later.",
-            "auth/network-request-failed": "Network error. Check your internet connection.",
-            "auth/user-disabled": "This account has been disabled."
+            "auth/invalid-email":
+                "Please enter a valid email address.",
+
+            "auth/user-not-found":
+                "Admin account was not found.",
+
+            "auth/wrong-password":
+                "Incorrect password.",
+
+            "auth/invalid-credential":
+                "Incorrect email or password.",
+
+            "auth/too-many-requests":
+                "Too many attempts. Please try again later.",
+
+            "auth/network-request-failed":
+                "Network error. Check your internet connection.",
+
+            "auth/user-disabled":
+                "This account has been disabled."
         };
 
-        loginMessage.textContent =
+        $("loginMessage").textContent =
             messages[error.code] ||
-            "Login error: " + (error.message || "Please try again.");
+            error.message ||
+            "Login failed. Please try again.";
 
     } finally {
 
-        loginButton.disabled = false;
-        loginButton.textContent = "Sign In";
+        $("loginButton").disabled = false;
+        $("loginButton").textContent = "Sign In";
 
     }
 
 });
 
-// LOGOUT
-document.getElementById("logoutButton").addEventListener("click", async () => {
+$("logoutButton").addEventListener("click", async () => {
 
     try {
         await signOut(auth);
-        notificationsReady = false;
-        messageListenerStarted = false;
-
     } catch (error) {
-        console.error("Logout error:", error);
+        console.error(error);
     }
 
 });
 
-// ENABLE NOTIFICATIONS
-notificationButton.addEventListener("click", async () => {
+$("refreshButton").addEventListener("click", loadOrders);
 
-    if (!auth.currentUser) {
-        notificationStatus.textContent = "Please sign in first.";
+$("searchOrders").addEventListener("input", renderOrders);
+
+$("statusFilter").addEventListener("change", renderOrders);
+
+async function loadOrders() {
+
+    if (!auth.currentUser) return;
+
+    if (!SHEETS_API_URL.startsWith("https://script.google.com/")) {
+
+        $("connectionStatus").textContent = "URL needed";
+
+        $("connectionNotice").textContent =
+            "Set SHEETS_API_URL to your deployed Google Apps Script Web App URL. " +
+            "The API URL has not been added yet.";
+
         return;
+
     }
 
-    notificationButton.disabled = true;
-    notificationButton.textContent = "Connecting...";
+    $("refreshButton").disabled = true;
 
     try {
 
-        // LOAD NOTIFICATION MODULE ONLY WHEN NEEDED
-        const notificationModule = await import("./firebase-notifications.js");
+        const response = await fetch(
+            SHEETS_API_URL,
+            { cache: "no-store" }
+        );
 
-        await notificationModule.enableBellePixelsNotifications();
-
-        if (!messageListenerStarted) {
-
-            await notificationModule.listenForBellePixelsMessages((payload) => {
-
-                const title =
-                    payload.notification?.title || "BellePixels";
-
-                const body =
-                    payload.notification?.body ||
-                    "You have a new notification.";
-
-                if (Notification.permission === "granted") {
-                    new Notification(title, { body });
-                }
-
-            });
-
-            messageListenerStarted = true;
+        if (!response.ok) {
+            throw new Error("API returned HTTP " + response.status);
         }
 
-        notificationsReady = true;
+        const data = await response.json();
 
-        notificationStatus.textContent =
-            "Firebase device registration successful! Your device registration has been saved.";
+        if (data.success === false) {
+            throw new Error(
+                data.message || "Apps Script reported an error."
+            );
+        }
+
+        const orders = Array.isArray(data.orders)
+            ? data.orders
+            : Array.isArray(data)
+                ? data
+                : [];
+
+        const normalized = orders.map((order, index) => ({
+
+            orderId: String(
+                order.orderId ??
+                order.id ??
+                ("Order " + (index + 1))
+            ),
+
+            timestamp:
+                order.timestamp ??
+                order.date ??
+                "",
+
+            customerName:
+                order.customerName ??
+                order.name ??
+                "Customer",
+
+            email:
+                order.email ??
+                "",
+
+            product:
+                order.product ??
+                order.productName ??
+                "Digital Template",
+
+            amount:
+                Number(order.amount ?? order.price ?? 0),
+
+            paymentStatus:
+                String(order.paymentStatus ?? order.payment ?? "Pending"),
+
+            deliveryStatus:
+                String(order.deliveryStatus ?? order.delivery ?? "Pending")
+
+        }));
+
+        const currentIds = new Set(
+            normalized.map(order => order.orderId)
+        );
+
+        if (!firstLoad) {
+
+            const added = normalized.filter(
+                order => !previousOrderIds.has(order.orderId)
+            );
+
+            if (added.length) {
+
+                $("newOrderAlert").classList.add("show");
+
+                $("newOrderAlert").textContent =
+                    `🔔 ${added.length} new order` +
+                    `${added.length > 1 ? "s" : ""} received! ` +
+                    "Check the order list below.";
+
+                try {
+
+                    if (
+                        "Notification" in window &&
+                        Notification.permission === "granted"
+                    ) {
+
+                        new Notification(
+                            "BellePixels — New Order",
+                            {
+                                body:
+                                    `${added.length} new order received in your store.`
+                            }
+                        );
+
+                    }
+
+                } catch (error) {
+                    console.log("Browser notification unavailable.");
+                }
+
+            }
+
+        }
+
+        previousOrderIds = currentIds;
+        firstLoad = false;
+        allOrders = normalized;
+
+        $("connectionStatus").textContent = "Connected";
+        $("connectionStatus").className = "status connected";
+
+        $("connectionNotice").textContent =
+            "Google Apps Script connection is active. " +
+            "Orders are checking automatically every 10 seconds.";
+
+        $("lastUpdated").textContent =
+            "Last synced: " + new Date().toLocaleTimeString();
+
+        updateStats();
+        renderOrders();
 
     } catch (error) {
 
-        console.error("Notification setup error:", error);
+        console.error("Order sync failed:", error);
 
-        notificationStatus.textContent =
-            error.message || "Unable to connect Firebase notifications.";
+        $("connectionStatus").textContent = "Connection error";
+        $("connectionStatus").className = "status error";
+
+        $("connectionNotice").textContent =
+            "Could not load orders. Check the Apps Script Web App URL, " +
+            "deployment access, and JSON response. Details: " +
+            error.message;
 
     } finally {
 
-        notificationButton.disabled = false;
-
-        notificationButton.textContent = notificationsReady
-            ? "Notifications Enabled"
-            : "Enable Phone Notifications";
+        $("refreshButton").disabled = false;
 
     }
 
-});
+}
+
+function updateStats() {
+
+    $("totalOrders").textContent = allOrders.length;
+
+    $("newOrders").textContent =
+        allOrders.filter(order =>
+            /new|pending/i.test(order.paymentStatus) ||
+            /new|pending/i.test(order.deliveryStatus)
+        ).length;
+
+    $("paidOrders").textContent =
+        allOrders.filter(order =>
+            /paid|complete|completed/i.test(order.paymentStatus)
+        ).length;
+
+    const sales = allOrders
+        .filter(order =>
+            /paid|complete|completed/i.test(order.paymentStatus)
+        )
+        .reduce((sum, order) => sum + order.amount, 0);
+
+    $("totalSales").textContent =
+        "₱" + sales.toLocaleString("en-PH", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+}
+
+function renderOrders() {
+
+    const query =
+        $("searchOrders").value.toLowerCase().trim();
+
+    const filter =
+        $("statusFilter").value;
+
+    const filtered = allOrders.filter(order => {
+
+        const text = [
+            order.orderId,
+            order.customerName,
+            order.email,
+            order.product,
+            order.paymentStatus,
+            order.deliveryStatus
+        ].join(" ").toLowerCase();
+
+        const match = text.includes(query);
+
+        const status =
+            filter === "all" ||
+
+            (
+                filter === "new" &&
+                (
+                    /new|pending/i.test(order.paymentStatus) ||
+                    /new|pending/i.test(order.deliveryStatus)
+                )
+            ) ||
+
+            (
+                filter === "paid" &&
+                /paid|complete|completed/i.test(order.paymentStatus)
+            ) ||
+
+            (
+                filter === "delivered" &&
+                /delivered/i.test(order.deliveryStatus)
+            );
+
+        return match && status;
+
+    });
+
+    $("ordersBody").innerHTML = filtered.length
+
+        ? filtered.map(order => `
+
+            <tr>
+
+                <td>
+                    <strong>${escapeHtml(order.orderId)}</strong>
+                    <br>
+                    <span class="small">
+                        ${escapeHtml(formatDate(order.timestamp))}
+                    </span>
+                </td>
+
+                <td>
+                    ${escapeHtml(order.customerName)}
+                    <br>
+                    <span class="small">
+                        ${escapeHtml(order.email)}
+                    </span>
+                </td>
+
+                <td>
+                    ${escapeHtml(order.product)}
+                </td>
+
+                <td>
+                    ₱${order.amount.toLocaleString("en-PH", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    })}
+                </td>
+
+                <td>
+                    <span class="pill ${statusClass(order.paymentStatus)}">
+                        ${escapeHtml(order.paymentStatus)}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="pill ${statusClass(order.deliveryStatus)}">
+                        ${escapeHtml(order.deliveryStatus)}
+                    </span>
+                </td>
+
+            </tr>
+
+        `).join("")
+
+        : `
+            <tr>
+                <td colspan="6" class="empty">
+                    No matching orders found.
+                </td>
+            </tr>
+        `;
+
+}
+
+function statusClass(value) {
+
+    const status = String(value).toLowerCase();
+
+    if (status.includes("paid")) return "paid";
+    if (status.includes("deliver")) return "delivered";
+    if (status.includes("new")) return "new";
+
+    return "pending";
+
+}
+
+function formatDate(value) {
+
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? String(value)
+        : date.toLocaleString("en-PH");
+
+}
+
+function escapeHtml(value) {
+
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[character]));
+
+}
 
 </script>
 
