@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,6 +39,11 @@ button {
     cursor: pointer;
 }
 
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 header {
     background: #fff;
     padding: 17px 6%;
@@ -67,7 +73,7 @@ header {
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 1250px;
     margin: 32px auto;
     padding: 0 20px;
 }
@@ -278,7 +284,7 @@ header {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 760px;
+    min-width: 1100px;
 }
 
 th, td {
@@ -349,6 +355,74 @@ td {
     color: var(--muted);
 }
 
+.receipt-btn {
+    display: inline-block;
+    background: #f4f7f1;
+    color: var(--sage-dark);
+    border: 1px solid #dbe4d6;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    margin-bottom: 7px;
+}
+
+.verify-btn {
+    display: block;
+    background: var(--sage-dark);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.deliver-btn {
+    display: block;
+    background: var(--peach);
+    color: #553d32;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.action-note {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.toast {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    max-width: 360px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--sage-dark);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 25px rgba(40,60,40,.12);
+    z-index: 20;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.toast.error {
+    border-left-color: #a04d43;
+}
+
+.toast.show {
+    display: block;
+}
+
 footer {
     text-align: center;
     color: #929b8d;
@@ -392,6 +466,12 @@ footer {
     .stat-card h2 {
         font-size: 24px;
     }
+
+    .toast {
+        left: 15px;
+        right: 15px;
+        bottom: 15px;
+    }
 }
 </style>
 </head>
@@ -417,7 +497,6 @@ footer {
 
         <div class="field">
             <label for="email">Admin Email</label>
-
             <input
                 type="email"
                 id="email"
@@ -429,7 +508,6 @@ footer {
 
         <div class="field">
             <label for="password">Password</label>
-
             <input
                 type="password"
                 id="password"
@@ -439,11 +517,7 @@ footer {
             >
         </div>
 
-        <button
-            class="primary-btn"
-            type="submit"
-            id="loginButton"
-        >
+        <button class="primary-btn" type="submit" id="loginButton">
             Sign In
         </button>
 
@@ -459,10 +533,7 @@ footer {
 
         <div>
             <h1>Order Management</h1>
-
-            <p>
-                Manage BellePixels orders, payments, and digital delivery.
-            </p>
+            <p>Manage BellePixels orders, payments, and digital delivery.</p>
         </div>
 
         <div class="actions">
@@ -510,19 +581,15 @@ footer {
     <div class="panel">
 
         <div class="panel-head">
-
             <h2>Orders</h2>
 
             <span class="status" id="connectionStatus">
                 Not connected
             </span>
-
         </div>
 
         <div class="notice" id="connectionNotice">
-            Dashboard connection is not configured yet.
-            Add your deployed Google Apps Script Web App URL
-            in the code before using the live order view.
+            Connecting to BellePixels order spreadsheet…
         </div>
 
         <div class="tools">
@@ -534,12 +601,10 @@ footer {
             >
 
             <select id="statusFilter">
-
                 <option value="all">All statuses</option>
                 <option value="new">New / Pending</option>
                 <option value="paid">Paid</option>
                 <option value="delivered">Delivered</option>
-
             </select>
 
         </div>
@@ -556,17 +621,17 @@ footer {
                         <th>Amount</th>
                         <th>Payment</th>
                         <th>Delivery</th>
+                        <th>Receipt</th>
+                        <th>Admin Actions</th>
                     </tr>
                 </thead>
 
                 <tbody id="ordersBody">
-
                     <tr>
-                        <td colspan="6" class="empty">
+                        <td colspan="8" class="empty">
                             Waiting for spreadsheet connection…
                         </td>
                     </tr>
-
                 </tbody>
 
             </table>
@@ -584,10 +649,10 @@ footer {
         <h2>Dashboard Alerts</h2>
 
         <div class="notice">
-            New-order alerts appear here while this dashboard is open.
+            New-order alerts appear while this dashboard is open.
             The page checks the order feed every 10 seconds.
-            Browser alerts require this dashboard to remain open;
-            this is not a phone push notification service.
+            Browser notifications require permission and this dashboard
+            to remain open. This is separate from phone push notifications.
         </div>
 
     </div>
@@ -595,6 +660,8 @@ footer {
 </section>
 
 </main>
+
+<div class="toast" id="toast"></div>
 
 <footer>
     © 2026 BellePixels. All rights reserved.
@@ -615,9 +682,6 @@ import {
     signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// Firebase Auth is retained ONLY for admin sign-in.
-// Firebase Messaging / push notifications are removed.
-
 const firebaseConfig = {
     apiKey: "AIzaSyCarfmeJtkt0XN8tnBJd5K3yHtT-MLQLSU",
     authDomain: "bellepixels.firebaseapp.com",
@@ -631,27 +695,13 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// Replace this with your deployed Apps Script Web App URL.
-// The endpoint should return JSON in this format:
-//
-// {
-//   "success": true,
-//   "orders": [
-//     {
-//       "orderId": "...",
-//       "timestamp": "...",
-//       "customerName": "...",
-//       "email": "...",
-//       "product": "...",
-//       "amount": 79,
-//       "paymentStatus": "Pending",
-//       "deliveryStatus": "Pending"
-//     }
-//   ]
-// }
+const ADMIN_EMAIL = "bellepixels13@gmail.com";
+const ADMIN_UID = "9ryxdZJpptWbU3Ci5FhrRv8M5ok2";
 
-const SHEETS_API_URL =
-    "https://script.google.com/macros/s/AKfycbxipcAknWxRPfqAqc6ATdI_6E7_rxnwoRMCrgPwTVDpW-nuldjxODQZis_xgO2WeeQk/exec?mode=orders";
+const SCRIPT_BASE_URL =
+    "https://script.google.com/macros/s/AKfycbxipcAknWxRPfqAqc6ATdI_6E7_rxnwoRMCrgPwTVDpW-nuldjxODQZis_xgO2WeeQk/exec";
+
+const SHEETS_API_URL = SCRIPT_BASE_URL + "?mode=orders";
 
 const REFRESH_INTERVAL_MS = 10000;
 
@@ -661,24 +711,31 @@ let previousOrderIds = new Set();
 let firstLoad = true;
 let refreshTimer = null;
 let allOrders = [];
+let updateInProgress = new Set();
+let toastTimer = null;
 
 onAuthStateChanged(auth, user => {
 
-    $("loginSection").style.display =
-        user ? "none" : "block";
+    if (user && (
+        user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
+        user.uid !== ADMIN_UID
+    )) {
 
-    $("dashboardSection").style.display =
-        user ? "block" : "none";
+        showToast("Unauthorized account. Please use the BellePixels admin account.", true);
+        signOut(auth);
+        return;
+
+    }
+
+    $("loginSection").style.display = user ? "none" : "block";
+    $("dashboardSection").style.display = user ? "block" : "none";
 
     if (user) {
 
         loadOrders();
 
         if (!refreshTimer) {
-            refreshTimer = setInterval(
-                loadOrders,
-                REFRESH_INTERVAL_MS
-            );
+            refreshTimer = setInterval(loadOrders, REFRESH_INTERVAL_MS);
         }
 
     } else {
@@ -687,6 +744,10 @@ onAuthStateChanged(auth, user => {
             clearInterval(refreshTimer);
             refreshTimer = null;
         }
+
+        allOrders = [];
+        renderOrders();
+        updateStats();
 
     }
 
@@ -702,35 +763,33 @@ $("loginForm").addEventListener("submit", async event => {
 
     try {
 
-        await signInWithEmailAndPassword(
+        const credential = await signInWithEmailAndPassword(
             auth,
             $("email").value.trim(),
             $("password").value
         );
 
+        if (
+            credential.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
+            credential.user.uid !== ADMIN_UID
+        ) {
+
+            await signOut(auth);
+
+            throw new Error("This Firebase account is not authorized for BellePixels admin access.");
+
+        }
+
     } catch (error) {
 
         const messages = {
-            "auth/invalid-email":
-                "Please enter a valid email address.",
-
-            "auth/user-not-found":
-                "Admin account was not found.",
-
-            "auth/wrong-password":
-                "Incorrect password.",
-
-            "auth/invalid-credential":
-                "Incorrect email or password.",
-
-            "auth/too-many-requests":
-                "Too many attempts. Please try again later.",
-
-            "auth/network-request-failed":
-                "Network error. Check your internet connection.",
-
-            "auth/user-disabled":
-                "This account has been disabled."
+            "auth/invalid-email": "Please enter a valid email address.",
+            "auth/user-not-found": "Admin account was not found.",
+            "auth/wrong-password": "Incorrect password.",
+            "auth/invalid-credential": "Incorrect email or password.",
+            "auth/too-many-requests": "Too many attempts. Please try again later.",
+            "auth/network-request-failed": "Network error. Check your internet connection.",
+            "auth/user-disabled": "This account has been disabled."
         };
 
         $("loginMessage").textContent =
@@ -752,32 +811,18 @@ $("logoutButton").addEventListener("click", async () => {
     try {
         await signOut(auth);
     } catch (error) {
-        console.error(error);
+        showToast("Logout failed: " + error.message, true);
     }
 
 });
 
 $("refreshButton").addEventListener("click", loadOrders);
-
 $("searchOrders").addEventListener("input", renderOrders);
-
 $("statusFilter").addEventListener("change", renderOrders);
 
 async function loadOrders() {
 
     if (!auth.currentUser) return;
-
-    if (!SHEETS_API_URL.startsWith("https://script.google.com/")) {
-
-        $("connectionStatus").textContent = "URL needed";
-
-        $("connectionNotice").textContent =
-            "Set SHEETS_API_URL to your deployed Google Apps Script Web App URL. " +
-            "The API URL has not been added yet.";
-
-        return;
-
-    }
 
     $("refreshButton").disabled = true;
 
@@ -795,9 +840,7 @@ async function loadOrders() {
         const data = await response.json();
 
         if (data.success === false) {
-            throw new Error(
-                data.message || "Apps Script reported an error."
-            );
+            throw new Error(data.message || "Apps Script reported an error.");
         }
 
         const orders = Array.isArray(data.orders)
@@ -808,76 +851,54 @@ async function loadOrders() {
 
         const normalized = orders.map((order, index) => ({
 
-            orderId: String(
-                order.orderId ??
-                order.id ??
-                ("Order " + (index + 1))
-            ),
+            orderId: String(order.orderId ?? order.id ?? ""),
 
-            timestamp:
-                order.timestamp ??
-                order.date ??
-                "",
+            timestamp: order.timestamp ?? order.date ?? "",
 
-            customerName:
-                order.customerName ??
-                order.name ??
-                "Customer",
+            customerName: order.customerName ?? order.name ?? "Customer",
 
-            email:
-                order.email ??
-                "",
+            email: order.email ?? "",
 
-            product:
-                order.product ??
-                order.productName ??
-                "Digital Template",
+            product: order.product ?? order.productName ?? "Digital Template",
 
-            amount:
-                Number(order.amount ?? order.price ?? 0),
+            amount: Number(order.amount ?? order.price ?? 0),
 
-            paymentStatus:
-                String(order.paymentStatus ?? order.payment ?? "Pending"),
+            paymentStatus: String(order.paymentStatus ?? order.payment ?? "Pending"),
 
-            deliveryStatus:
-                String(order.deliveryStatus ?? order.delivery ?? "Pending")
+            deliveryStatus: String(order.deliveryStatus ?? order.delivery ?? "Pending Delivery"),
+
+            receiptURL: String(order.receiptURL ?? order.receiptUrl ?? ""),
+
+            receiptName: String(order.receiptName ?? ""),
+
+            receiptType: String(order.receiptType ?? "")
 
         }));
 
         const currentIds = new Set(
-            normalized.map(order => order.orderId)
+            normalized.map(order => order.orderId || order.timestamp + order.email)
         );
 
         if (!firstLoad) {
 
-            const added = normalized.filter(
-                order => !previousOrderIds.has(order.orderId)
-            );
+            const added = normalized.filter(order => {
+                const id = order.orderId || order.timestamp + order.email;
+                return !previousOrderIds.has(id);
+            });
 
             if (added.length) {
 
                 $("newOrderAlert").classList.add("show");
 
                 $("newOrderAlert").textContent =
-                    `🔔 ${added.length} new order` +
-                    `${added.length > 1 ? "s" : ""} received! ` +
-                    "Check the order list below.";
+                    `🔔 ${added.length} new order${added.length > 1 ? "s" : ""} received! Check the order list below.`;
 
                 try {
 
-                    if (
-                        "Notification" in window &&
-                        Notification.permission === "granted"
-                    ) {
-
-                        new Notification(
-                            "BellePixels — New Order",
-                            {
-                                body:
-                                    `${added.length} new order received in your store.`
-                            }
-                        );
-
+                    if ("Notification" in window && Notification.permission === "granted") {
+                        new Notification("BellePixels — New Order", {
+                            body: `${added.length} new order received in your store.`
+                        });
                     }
 
                 } catch (error) {
@@ -896,8 +917,7 @@ async function loadOrders() {
         $("connectionStatus").className = "status connected";
 
         $("connectionNotice").textContent =
-            "Google Apps Script connection is active. " +
-            "Orders are checking automatically every 10 seconds.";
+            "Google Apps Script connection is active. Orders are checking automatically every 10 seconds.";
 
         $("lastUpdated").textContent =
             "Last synced: " + new Date().toLocaleTimeString();
@@ -913,8 +933,7 @@ async function loadOrders() {
         $("connectionStatus").className = "status error";
 
         $("connectionNotice").textContent =
-            "Could not load orders. Check the Apps Script Web App URL, " +
-            "deployment access, and JSON response. Details: " +
+            "Could not load orders. Check Apps Script URL, deployment access, and JSON response. Details: " +
             error.message;
 
     } finally {
@@ -925,25 +944,155 @@ async function loadOrders() {
 
 }
 
+async function updateOrderStatus(orderID, updateType) {
+
+    const order = allOrders.find(item => item.orderId === orderID);
+
+    if (!order) {
+        showToast("Order not found in dashboard data.", true);
+        return;
+    }
+
+    if (!orderID) {
+        showToast("This legacy order has no Order ID and cannot be updated automatically.", true);
+        return;
+    }
+
+    if (updateType === "verifyPayment" && order.paymentStatus === "Paid") {
+        showToast("Payment is already marked as Paid.");
+        return;
+    }
+
+    if (updateType === "markDelivered" && order.paymentStatus !== "Paid") {
+        showToast("Verify the payment first before marking the order as Delivered.", true);
+        return;
+    }
+
+    if (updateType === "markDelivered" && order.deliveryStatus === "Delivered") {
+        showToast("This order is already marked as Delivered.");
+        return;
+    }
+
+    const confirmation = updateType === "verifyPayment"
+        ? "Confirm that you have checked the GCash receipt and verified the payment?"
+        : "Confirm that you have sent the digital product to the customer?";
+
+    if (!confirm(confirmation)) return;
+
+    const buttonKey = orderID + "_" + updateType;
+
+    if (updateInProgress.has(buttonKey)) return;
+
+    updateInProgress.add(buttonKey);
+    renderOrders();
+
+    try {
+
+        const user = auth.currentUser;
+
+        if (!user) {
+            throw new Error("Admin session expired. Please sign in again.");
+        }
+
+        if (
+            user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
+            user.uid !== ADMIN_UID
+        ) {
+            throw new Error("Unauthorized admin account.");
+        }
+
+        const idToken = await user.getIdToken(true);
+
+        const payload = {
+            action: "updateOrderStatus",
+            updateType: updateType,
+            orderID: orderID,
+            idToken: idToken
+        };
+
+        /*
+         * Apps Script Web Apps may not expose cross-origin POST responses
+         * to the browser. The request uses text/plain to avoid a CORS
+         * preflight. The dashboard then reloads the spreadsheet feed
+         * and confirms whether the requested status was saved.
+         *
+         * The Apps Script backend must validate the Firebase ID token
+         * and admin UID/email before changing the sheet.
+         */
+
+        await fetch(SCRIPT_BASE_URL, {
+            method: "POST",
+            mode: "no-cors",
+            cache: "no-store",
+            headers: {
+                "Content-Type": "text/plain;charset=UTF-8"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        showToast("Update request sent. Checking Google Sheet status…");
+
+        await new Promise(resolve => setTimeout(resolve, 1800));
+
+        await loadOrders();
+
+        const updatedOrder = allOrders.find(item => item.orderId === orderID);
+
+        const success =
+            updateType === "verifyPayment"
+                ? updatedOrder && updatedOrder.paymentStatus === "Paid"
+                : updatedOrder && updatedOrder.deliveryStatus === "Delivered";
+
+        if (success) {
+
+            showToast(
+                updateType === "verifyPayment"
+                    ? "Payment successfully verified and saved as Paid."
+                    : "Order successfully marked as Delivered."
+            );
+
+        } else {
+
+            showToast(
+                "The dashboard has not confirmed the update. Check Apps Script execution logs and Google Sheet.",
+                true
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Order update error:", error);
+
+        showToast(
+            "Could not submit the update. " + error.message,
+            true
+        );
+
+    } finally {
+
+        updateInProgress.delete(buttonKey);
+        renderOrders();
+
+    }
+
+}
+
 function updateStats() {
 
     $("totalOrders").textContent = allOrders.length;
 
-    $("newOrders").textContent =
-        allOrders.filter(order =>
-            /new|pending/i.test(order.paymentStatus) ||
-            /new|pending/i.test(order.deliveryStatus)
-        ).length;
+    $("newOrders").textContent = allOrders.filter(order =>
+        /pending|new/i.test(order.paymentStatus) ||
+        /pending|new/i.test(order.deliveryStatus)
+    ).length;
 
-    $("paidOrders").textContent =
-        allOrders.filter(order =>
-            /paid|complete|completed/i.test(order.paymentStatus)
-        ).length;
+    $("paidOrders").textContent = allOrders.filter(order =>
+        /paid|complete|completed/i.test(order.paymentStatus)
+    ).length;
 
     const sales = allOrders
-        .filter(order =>
-            /paid|complete|completed/i.test(order.paymentStatus)
-        )
+        .filter(order => /paid|complete|completed/i.test(order.paymentStatus))
         .reduce((sum, order) => sum + order.amount, 0);
 
     $("totalSales").textContent =
@@ -956,11 +1105,8 @@ function updateStats() {
 
 function renderOrders() {
 
-    const query =
-        $("searchOrders").value.toLowerCase().trim();
-
-    const filter =
-        $("statusFilter").value;
+    const query = $("searchOrders").value.toLowerCase().trim();
+    const filter = $("statusFilter").value;
 
     const filtered = allOrders.filter(order => {
 
@@ -981,8 +1127,8 @@ function renderOrders() {
             (
                 filter === "new" &&
                 (
-                    /new|pending/i.test(order.paymentStatus) ||
-                    /new|pending/i.test(order.deliveryStatus)
+                    /pending|new/i.test(order.paymentStatus) ||
+                    /pending|new/i.test(order.deliveryStatus)
                 )
             ) ||
 
@@ -1002,60 +1148,126 @@ function renderOrders() {
 
     $("ordersBody").innerHTML = filtered.length
 
-        ? filtered.map(order => `
+        ? filtered.map(order => {
 
-            <tr>
+            const safeID = escapeHtml(order.orderId);
 
-                <td>
-                    <strong>${escapeHtml(order.orderId)}</strong>
-                    <br>
-                    <span class="small">
-                        ${escapeHtml(formatDate(order.timestamp))}
-                    </span>
-                </td>
+            const isPaid = order.paymentStatus === "Paid";
+            const isDelivered = order.deliveryStatus === "Delivered";
 
-                <td>
-                    ${escapeHtml(order.customerName)}
-                    <br>
-                    <span class="small">
-                        ${escapeHtml(order.email)}
-                    </span>
-                </td>
+            const verifyKey = order.orderId + "_verifyPayment";
+            const deliverKey = order.orderId + "_markDelivered";
 
-                <td>
-                    ${escapeHtml(order.product)}
-                </td>
+            const verifying = updateInProgress.has(verifyKey);
+            const delivering = updateInProgress.has(deliverKey);
 
-                <td>
-                    ₱${order.amount.toLocaleString("en-PH", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    })}
-                </td>
+            const receiptButton = order.receiptURL
+                ? `<a class="receipt-btn"
+                    href="${escapeHtml(order.receiptURL)}"
+                    target="_blank"
+                    rel="noopener noreferrer">View Receipt ↗</a>`
+                : `<span class="action-note">No receipt URL</span>`;
 
-                <td>
-                    <span class="pill ${statusClass(order.paymentStatus)}">
-                        ${escapeHtml(order.paymentStatus)}
-                    </span>
-                </td>
+            const verifyButton = isPaid
+                ? `<span class="action-note">✓ Payment Verified</span>`
+                : order.orderId
+                    ? `<button class="verify-btn"
+                        data-order="${safeID}"
+                        data-action="verifyPayment"
+                        ${verifying ? "disabled" : ""}>
+                        ${verifying ? "Updating…" : "Verify Payment"}
+                       </button>`
+                    : `<span class="action-note">Missing Order ID</span>`;
 
-                <td>
-                    <span class="pill ${statusClass(order.deliveryStatus)}">
-                        ${escapeHtml(order.deliveryStatus)}
-                    </span>
-                </td>
+            const deliverButton = isDelivered
+                ? `<span class="action-note">✓ Delivered</span>`
+                : isPaid && order.orderId
+                    ? `<button class="deliver-btn"
+                        data-order="${safeID}"
+                        data-action="markDelivered"
+                        ${delivering ? "disabled" : ""}>
+                        ${delivering ? "Updating…" : "Mark as Delivered"}
+                       </button>`
+                    : `<span class="action-note">Verify payment first</span>`;
 
-            </tr>
+            return `
 
-        `).join("")
+                <tr>
+
+                    <td>
+                        <strong>${safeID || "Legacy Order"}</strong>
+                        <br>
+                        <span class="small">
+                            ${escapeHtml(formatDate(order.timestamp))}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${escapeHtml(order.customerName)}
+                        <br>
+                        <span class="small">
+                            ${escapeHtml(order.email)}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${escapeHtml(order.product)}
+                    </td>
+
+                    <td>
+                        ₱${order.amount.toLocaleString("en-PH", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        })}
+                    </td>
+
+                    <td>
+                        <span class="pill ${statusClass(order.paymentStatus)}">
+                            ${escapeHtml(order.paymentStatus)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="pill ${statusClass(order.deliveryStatus)}">
+                            ${escapeHtml(order.deliveryStatus)}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${receiptButton}
+                    </td>
+
+                    <td>
+                        ${verifyButton}
+                        ${deliverButton}
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("")
 
         : `
             <tr>
-                <td colspan="6" class="empty">
+                <td colspan="8" class="empty">
                     No matching orders found.
                 </td>
             </tr>
         `;
+
+    document.querySelectorAll("[data-order][data-action]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            updateOrderStatus(
+                button.dataset.order,
+                button.dataset.action
+            );
+
+        });
+
+    });
 
 }
 
@@ -1092,6 +1304,23 @@ function escapeHtml(value) {
         '"': "&quot;",
         "'": "&#39;"
     }[character]));
+
+}
+
+function showToast(message, isError = false) {
+
+    const toast = $("toast");
+
+    toast.textContent = message;
+    toast.className = isError ? "toast error show" : "toast show";
+
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 5000);
 
 }
 
