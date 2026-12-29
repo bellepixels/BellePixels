@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>BellePixels | Admin Dashboard</title>
 
 <style>
@@ -12,12 +12,14 @@
     --sage-dark: #6F846B;
     --cream: #F9F6EF;
     --peach: #EBC9B8;
-    --text: #354234;
-    --white: #ffffff;
-    --line: #e5e9e1;
-    --muted: #849080;
-    --green: #eaf3e7;
-    --red: #fff0ed;
+    --white: #FFFFFF;
+    --text: #454C43;
+    --muted: #858B80;
+    --border: #E5E8DF;
+    --green: #47764B;
+    --red: #B65353;
+    --orange: #B87932;
+    --shadow: 0 8px 25px rgba(70, 80, 65, 0.08);
 }
 
 * {
@@ -26,7 +28,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     background: var(--cream);
     color: var(--text);
 }
@@ -39,438 +41,492 @@ button {
     cursor: pointer;
 }
 
-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
+.hidden {
+    display: none !important;
 }
 
-header {
-    background: #fff;
-    padding: 17px 6%;
+/* LOGIN */
+
+.login-screen {
+    min-height: 100vh;
     display: flex;
+    justify-content: center;
     align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--line);
-    position: sticky;
-    top: 0;
-    z-index: 5;
-}
-
-.logo {
-    font-size: 22px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-
-.logo span {
-    color: var(--sage-dark);
-}
-
-.header-label {
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: #82907d;
-}
-
-.container {
-    max-width: 1250px;
-    margin: 32px auto;
-    padding: 0 20px;
+    padding: 20px;
 }
 
 .login-card {
+    background: white;
+    width: 100%;
     max-width: 420px;
-    margin: 65px auto;
-    background: #fff;
-    padding: 32px;
-    border-radius: 18px;
-    box-shadow: 0 8px 30px rgba(40,60,40,.07);
+    padding: 38px;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.logo-circle {
+    width: 75px;
+    height: 75px;
+    background: var(--sage);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 18px;
+    color: white;
+    font-size: 30px;
+    font-weight: bold;
 }
 
 .login-card h1 {
-    text-align: center;
-    margin-top: 0;
+    margin: 0 0 8px;
+    font-size: 27px;
 }
 
-.subtitle {
-    text-align: center;
+.login-card p {
     color: var(--muted);
-    font-size: 14px;
-    margin-bottom: 26px;
+    margin-bottom: 25px;
 }
 
-.field {
-    margin-bottom: 16px;
-}
-
-.field label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 7px;
-}
-
-.field input {
+.login-card input {
     width: 100%;
-    padding: 13px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 14px;
     outline: none;
 }
 
-.field input:focus {
+.login-card input:focus {
     border-color: var(--sage-dark);
 }
 
-.primary-btn,
-.action-btn {
-    border: none;
-    padding: 12px 17px;
-    border-radius: 9px;
+.primary-btn {
     background: var(--sage-dark);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.primary-btn:hover {
+    opacity: 0.88;
+}
+
+.login-card .primary-btn {
+    width: 100%;
+}
+
+.login-message {
+    margin-top: 15px;
+    font-size: 13px;
+    color: var(--red);
+    line-height: 1.5;
+}
+
+/* DASHBOARD */
+
+.dashboard {
+    min-height: 100vh;
+}
+
+.topbar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 18px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: var(--sage);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: white;
     font-weight: bold;
 }
 
-.primary-btn {
-    width: 100%;
-    padding: 14px;
+.brand h2 {
+    margin: 0;
+    font-size: 21px;
 }
 
-.primary-btn:disabled,
-.action-btn:disabled {
-    opacity: .6;
-    cursor: wait;
+.brand span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.topbar-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.topbar-actions button {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 15px;
+    font-weight: bold;
+}
+
+.refresh-btn {
+    background: var(--cream);
+    color: var(--text);
 }
 
 .logout-btn {
     background: var(--peach);
-    color: #553d32;
+    color: var(--text);
 }
 
-.message {
-    font-size: 13px;
-    margin-top: 14px;
-    text-align: center;
-    color: #a04d43;
-    line-height: 1.5;
+.main-content {
+    max-width: 1500px;
+    margin: auto;
+    padding: 30px;
 }
 
-.dashboard {
-    display: none;
-}
-
-.welcome {
+.welcome-section {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 15px;
     flex-wrap: wrap;
-    margin-bottom: 22px;
+    gap: 15px;
+    margin-bottom: 25px;
 }
 
-.welcome h1 {
-    margin: 0 0 7px;
+.welcome-section h1 {
+    margin: 0 0 8px;
+    font-size: 29px;
 }
 
-.welcome p {
+.welcome-section p {
     color: var(--muted);
     margin: 0;
 }
 
-.actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(160px, 1fr));
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-.stat-card,
-.panel {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 15px;
-    padding: 21px;
-}
-
-.stat-card p {
+.last-updated {
     color: var(--muted);
-    font-size: 13px;
-    margin: 0;
-}
-
-.stat-card h2 {
-    font-size: 27px;
-    margin: 10px 0 0;
-}
-
-.panel {
-    margin-bottom: 20px;
-}
-
-.panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.panel h2 {
-    font-size: 18px;
-    margin: 0 0 15px;
-}
-
-.panel-head h2 {
-    margin: 0;
-}
-
-.status {
-    display: inline-block;
-    background: #f4eee5;
-    color: #826b50;
-    padding: 6px 11px;
-    border-radius: 20px;
     font-size: 12px;
 }
 
-.status.connected {
-    background: var(--green);
-    color: #486743;
+/* STATS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
 }
 
-.status.error {
-    background: var(--red);
-    color: #9a4b3d;
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(229, 232, 223, 0.6);
 }
 
-.notice {
-    background: #f4f7f1;
-    padding: 15px;
-    border-radius: 10px;
-    color: #64735f;
-    line-height: 1.5;
+.stat-card .stat-label {
+    color: var(--muted);
     font-size: 13px;
-    margin-top: 14px;
+    margin-bottom: 13px;
 }
 
-.tools {
+.stat-card .stat-value {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.stat-card .stat-icon {
+    width: 38px;
+    height: 38px;
     display: flex;
-    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+/* ORDERS */
+
+.orders-panel {
+    background: white;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.orders-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.orders-header h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+}
+
+.orders-header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.filters {
+    padding: 18px 24px;
+    display: flex;
+    gap: 12px;
     flex-wrap: wrap;
-    margin: 16px 0;
+    border-bottom: 1px solid var(--border);
 }
 
-.tools input,
-.tools select {
-    padding: 10px 12px;
-    border: 1px solid var(--line);
+.filters input,
+.filters select {
+    border: 1px solid var(--border);
     border-radius: 9px;
-    background: #fff;
-    min-width: 150px;
+    padding: 11px 13px;
+    background: white;
+    color: var(--text);
+    outline: none;
 }
 
-.table-wrap {
+.filters input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filters select {
+    min-width: 160px;
+}
+
+.table-container {
     overflow-x: auto;
-    margin-top: 16px;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 1100px;
+    min-width: 1050px;
 }
 
-th, td {
-    text-align: left;
-    padding: 12px 10px;
-    border-bottom: 1px solid var(--line);
-    font-size: 13px;
+thead {
+    background: #F7F8F4;
 }
 
 th {
-    color: #788473;
+    text-align: left;
+    padding: 15px 18px;
     font-size: 12px;
-    background: #fafbf8;
+    color: var(--muted);
+    font-weight: bold;
+    white-space: nowrap;
 }
 
 td {
-    vertical-align: top;
+    padding: 17px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
 }
 
-.pill {
-    display: inline-block;
-    border-radius: 18px;
-    padding: 5px 9px;
-    font-size: 11px;
-    background: #f4eee5;
-    color: #826b50;
+tbody tr:hover {
+    background: #FCFCF9;
 }
 
-.pill.paid,
-.pill.delivered {
-    background: #eaf3e7;
-    color: #486743;
-}
-
-.pill.pending {
-    background: #fff3df;
-    color: #8c6b2f;
-}
-
-.pill.new {
-    background: #eaf0f9;
-    color: #4e6485;
-}
-
-.empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 28px;
-}
-
-.new-alert {
-    display: none;
-    background: #eaf3e7;
-    border: 1px solid #d5e4ce;
-    padding: 12px 15px;
-    border-radius: 10px;
-    margin: 0 0 16px;
+.customer-name {
     font-weight: bold;
-    color: #486743;
+    margin-bottom: 5px;
 }
 
-.new-alert.show {
-    display: block;
-}
-
-.small {
-    font-size: 12px;
+.customer-email {
     color: var(--muted);
+    font-size: 12px;
+    word-break: break-word;
+}
+
+.product-name {
+    font-weight: bold;
+}
+
+.amount {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-pending {
+    color: var(--orange);
+    background: #FFF2DF;
+}
+
+.status-paid {
+    color: var(--green);
+    background: #E9F4E8;
+}
+
+.status-delivered {
+    color: var(--green);
+    background: #E9F4E8;
+}
+
+.status-unpaid {
+    color: var(--red);
+    background: #FBEAEA;
+}
+
+.status-neutral {
+    color: var(--muted);
+    background: #F0F1ED;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 140px;
+}
+
+.action-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
 .receipt-btn {
-    display: inline-block;
-    background: #f4f7f1;
-    color: var(--sage-dark);
-    border: 1px solid #dbe4d6;
-    border-radius: 7px;
-    padding: 8px 10px;
-    font-size: 12px;
-    font-weight: bold;
-    text-decoration: none;
-    margin-bottom: 7px;
+    background: var(--cream);
+    color: var(--text);
 }
 
 .verify-btn {
-    display: block;
     background: var(--sage-dark);
-    color: #fff;
-    border: none;
-    border-radius: 7px;
-    padding: 8px 10px;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 7px;
+    color: white;
 }
 
 .deliver-btn {
-    display: block;
     background: var(--peach);
-    color: #553d32;
-    border: none;
-    border-radius: 7px;
-    padding: 8px 10px;
-    font-size: 12px;
-    font-weight: bold;
+    color: var(--text);
 }
 
-.action-note {
-    display: block;
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.4;
+.action-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
+
+.loading-row,
+.empty-row,
+.error-row {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+}
+
+.error-row {
+    color: var(--red);
+}
+
+.footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* TOAST */
 
 .toast {
-    display: none;
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: 25px;
+    right: 25px;
     max-width: 360px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-left: 5px solid var(--sage-dark);
+    background: var(--text);
+    color: white;
+    padding: 15px 20px;
     border-radius: 12px;
-    padding: 16px 20px;
-    box-shadow: 0 8px 25px rgba(40,60,40,.12);
-    z-index: 20;
-    font-size: 14px;
+    box-shadow: var(--shadow);
+    z-index: 9999;
+    font-size: 13px;
     line-height: 1.5;
 }
 
+.toast.success {
+    background: var(--green);
+}
+
 .toast.error {
-    border-left-color: #a04d43;
+    background: var(--red);
 }
 
-.toast.show {
-    display: block;
+.toast.warning {
+    background: var(--orange);
 }
 
-footer {
-    text-align: center;
-    color: #929b8d;
-    font-size: 12px;
-    padding: 28px 15px;
-}
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-@media(max-width:850px) {
-    .stats {
-        grid-template-columns: repeat(2, minmax(140px, 1fr));
+    .main-content {
+        padding: 20px;
     }
 }
 
-@media(max-width:550px) {
-    header {
-        padding: 15px 5%;
+@media (max-width: 520px) {
+    .topbar {
+        padding: 15px;
     }
 
-    .header-label {
-        font-size: 9px;
+    .main-content {
+        padding: 15px;
     }
 
-    .container {
-        margin-top: 24px;
-    }
-
-    .login-card {
-        margin: 35px auto;
-        padding: 24px;
-    }
-
-    .stat-card,
-    .panel {
-        padding: 17px;
-    }
-
-    .stats {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
         gap: 10px;
     }
 
-    .stat-card h2 {
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card .stat-value {
+        font-size: 22px;
+    }
+
+    .welcome-section h1 {
         font-size: 24px;
     }
 
-    .toast {
-        left: 15px;
-        right: 15px;
-        bottom: 15px;
+    .login-card {
+        padding: 28px 22px;
     }
 }
 </style>
@@ -478,202 +534,178 @@ footer {
 
 <body>
 
-<header>
-    <div class="logo">Belle<span>Pixels</span></div>
-    <div class="header-label">ADMIN DASHBOARD</div>
-</header>
+<!-- LOGIN SCREEN -->
 
-<main class="container">
+<section id="loginScreen" class="login-screen">
+    <div class="login-card">
+        <div class="logo-circle">B</div>
 
-<section class="login-card" id="loginSection">
+        <h1>BellePixels</h1>
+        <p>Administrator Dashboard</p>
 
-    <h1>Welcome Back!</h1>
-
-    <p class="subtitle">
-        Sign in to your BellePixels admin account.
-    </p>
-
-    <form id="loginForm">
-
-        <div class="field">
-            <label for="email">Admin Email</label>
+        <form id="loginForm">
             <input
                 type="email"
-                id="email"
-                placeholder="Enter admin email"
-                required
+                id="loginEmail"
+                placeholder="Admin email"
                 autocomplete="username"
+                required
             >
-        </div>
 
-        <div class="field">
-            <label for="password">Password</label>
             <input
                 type="password"
-                id="password"
-                placeholder="Enter password"
-                required
+                id="loginPassword"
+                placeholder="Password"
                 autocomplete="current-password"
+                required
             >
-        </div>
 
-        <button class="primary-btn" type="submit" id="loginButton">
-            Sign In
-        </button>
+            <button type="submit" id="loginButton" class="primary-btn">
+                Login to Dashboard
+            </button>
+        </form>
 
-        <p class="message" id="loginMessage"></p>
-
-    </form>
-
+        <div id="loginMessage" class="login-message"></div>
+    </div>
 </section>
 
-<section class="dashboard" id="dashboardSection">
 
-    <div class="welcome">
+<!-- DASHBOARD -->
 
-        <div>
-            <h1>Order Management</h1>
-            <p>Manage BellePixels orders, payments, and digital delivery.</p>
+<section id="dashboard" class="dashboard hidden">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo">B</div>
+
+            <div>
+                <h2>BellePixels</h2>
+                <span>Order Management Dashboard</span>
+            </div>
         </div>
 
-        <div class="actions">
-
-            <button class="action-btn" id="refreshButton">
+        <div class="topbar-actions">
+            <button class="refresh-btn" id="refreshButton">
                 ↻ Refresh Orders
             </button>
 
-            <button class="action-btn logout-btn" id="logoutButton">
+            <button class="logout-btn" id="logoutButton">
                 Logout
             </button>
-
         </div>
+    </header>
 
-    </div>
+    <main class="main-content">
 
-    <div class="new-alert" id="newOrderAlert">
-        🔔 New order received! Check the order list below.
-    </div>
+        <section class="welcome-section">
+            <div>
+                <h1>Welcome, Admin!</h1>
+                <p>Manage customer orders, payments, and digital product delivery.</p>
+            </div>
 
-    <div class="stats">
+            <div class="last-updated" id="lastUpdated">
+                Last updated: Not yet
+            </div>
+        </section>
 
-        <div class="stat-card">
-            <p>Total Orders</p>
-            <h2 id="totalOrders">—</h2>
-        </div>
+        <section class="stats-grid">
 
-        <div class="stat-card">
-            <p>New / Pending Orders</p>
-            <h2 id="newOrders">—</h2>
-        </div>
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-value" id="totalOrders">0</div>
+            </div>
 
-        <div class="stat-card">
-            <p>Paid Orders</p>
-            <h2 id="paidOrders">—</h2>
-        </div>
+            <div class="stat-card">
+                <div class="stat-icon">🕒</div>
+                <div class="stat-label">Pending Verification</div>
+                <div class="stat-value" id="pendingOrders">0</div>
+            </div>
 
-        <div class="stat-card">
-            <p>Total Sales (Paid)</p>
-            <h2 id="totalSales">—</h2>
-        </div>
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <div class="stat-label">Paid Orders</div>
+                <div class="stat-value" id="paidOrders">0</div>
+            </div>
 
-    </div>
+            <div class="stat-card">
+                <div class="stat-icon">₱</div>
+                <div class="stat-label">Confirmed Sales</div>
+                <div class="stat-value" id="totalSales">₱0</div>
+            </div>
 
-    <div class="panel">
+        </section>
 
-        <div class="panel-head">
-            <h2>Orders</h2>
+        <section class="orders-panel">
 
-            <span class="status" id="connectionStatus">
-                Not connected
-            </span>
-        </div>
+            <div class="orders-header">
+                <h2>Customer Orders</h2>
+                <p>Review payment receipts, verify payments, and mark orders as delivered.</p>
+            </div>
 
-        <div class="notice" id="connectionNotice">
-            Connecting to BellePixels order spreadsheet…
-        </div>
+            <div class="filters">
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search customer, email, product, or order ID..."
+                >
 
-        <div class="tools">
+                <select id="paymentFilter">
+                    <option value="all">All Payment Statuses</option>
+                    <option value="pending">Pending Verification</option>
+                    <option value="paid">Paid</option>
+                    <option value="unpaid">Unpaid</option>
+                </select>
 
-            <input
-                id="searchOrders"
-                type="search"
-                placeholder="Search customer, email, product…"
-            >
+                <select id="deliveryFilter">
+                    <option value="all">All Delivery Statuses</option>
+                    <option value="pending">Pending Delivery</option>
+                    <option value="delivered">Delivered</option>
+                </select>
+            </div>
 
-            <select id="statusFilter">
-                <option value="all">All statuses</option>
-                <option value="new">New / Pending</option>
-                <option value="paid">Paid</option>
-                <option value="delivered">Delivered</option>
-            </select>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ORDER DATE</th>
+                            <th>CUSTOMER</th>
+                            <th>PRODUCT</th>
+                            <th>AMOUNT</th>
+                            <th>PAYMENT STATUS</th>
+                            <th>DELIVERY STATUS</th>
+                            <th>ADMIN ACTIONS</th>
+                        </tr>
+                    </thead>
 
-        </div>
+                    <tbody id="ordersTable">
+                        <tr>
+                            <td colspan="7" class="loading-row">
+                                Please login to load orders.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-        <div class="table-wrap">
+        </section>
 
-            <table>
+    </main>
 
-                <thead>
-                    <tr>
-                        <th>Order / Date</th>
-                        <th>Customer</th>
-                        <th>Product</th>
-                        <th>Amount</th>
-                        <th>Payment</th>
-                        <th>Delivery</th>
-                        <th>Receipt</th>
-                        <th>Admin Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody id="ordersBody">
-                    <tr>
-                        <td colspan="8" class="empty">
-                            Waiting for spreadsheet connection…
-                        </td>
-                    </tr>
-                </tbody>
-
-            </table>
-
-        </div>
-
-        <p class="small" id="lastUpdated">
-            Not synced yet
-        </p>
-
-    </div>
-
-    <div class="panel">
-
-        <h2>Dashboard Alerts</h2>
-
-        <div class="notice">
-            New-order alerts appear while this dashboard is open.
-            The page checks the order feed every 10 seconds.
-            Browser notifications require permission and this dashboard
-            to remain open. This is separate from phone push notifications.
-        </div>
-
-    </div>
+    <footer class="footer">
+        BellePixels Admin Dashboard · Secure Order Management
+    </footer>
 
 </section>
 
-</main>
+<div id="toast" class="toast hidden"></div>
 
-<div class="toast" id="toast"></div>
 
-<footer>
-    © 2026 BellePixels. All rights reserved.
-    <br><br>
-    Create Beautifully. Celebrate Meaningfully.
-</footer>
+<!-- FIREBASE -->
 
 <script type="module">
 
-import {
-    initializeApp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
     getAuth,
@@ -681,6 +713,11 @@ import {
     onAuthStateChanged,
     signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+
+/* ==========================================
+   FIREBASE CONFIGURATION
+========================================== */
 
 const firebaseConfig = {
     apiKey: "AIzaSyCarfmeJtkt0XN8tnBJd5K3yHtT-MLQLSU",
@@ -695,310 +732,633 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
+
+/* ==========================================
+   ADMIN SETTINGS
+========================================== */
+
 const ADMIN_EMAIL = "bellepixels13@gmail.com";
+
 const ADMIN_UID = "9ryxdZJpptWbU3Ci5FhrRv8M5ok2";
 
 const SCRIPT_BASE_URL =
-    "https://script.google.com/macros/s/AKfycbxipcAknWxRPfqAqc6ATdI_6E7_rxnwoRMCrgPwTVDpW-nuldjxODQZis_xgO2WeeQk/exec";
+"https://script.google.com/macros/s/AKfycbxipcAknWxRPfqAqc6ATdI_6E7_rxnwoRMCrgPwTVDpW-nuldjxODQZis_xgO2WeeQk/exec";
 
-const SHEETS_API_URL = SCRIPT_BASE_URL + "?mode=orders";
+const ORDERS_API_URL = SCRIPT_BASE_URL + "?mode=orders";
 
-const REFRESH_INTERVAL_MS = 10000;
-
-const $ = id => document.getElementById(id);
-
-let previousOrderIds = new Set();
-let firstLoad = true;
-let refreshTimer = null;
 let allOrders = [];
-let updateInProgress = new Set();
+let refreshTimer = null;
+let activeUpdateOrder = null;
 let toastTimer = null;
 
-onAuthStateChanged(auth, user => {
 
-    if (user && (
-        user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
-        user.uid !== ADMIN_UID
-    )) {
+/* ==========================================
+   DOM ELEMENTS
+========================================== */
 
-        showToast("Unauthorized account. Please use the BellePixels admin account.", true);
-        signOut(auth);
-        return;
+const loginScreen = document.getElementById("loginScreen");
+const dashboard = document.getElementById("dashboard");
+const loginForm = document.getElementById("loginForm");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
 
+const ordersTable = document.getElementById("ordersTable");
+const searchInput = document.getElementById("searchInput");
+const paymentFilter = document.getElementById("paymentFilter");
+const deliveryFilter = document.getElementById("deliveryFilter");
+
+const refreshButton = document.getElementById("refreshButton");
+const logoutButton = document.getElementById("logoutButton");
+const lastUpdated = document.getElementById("lastUpdated");
+
+const toast = document.getElementById("toast");
+
+
+/* ==========================================
+   TOAST MESSAGE
+========================================== */
+
+function showToast(message, type = "") {
+    toast.textContent = message;
+    toast.className = "toast";
+
+    if (type) {
+        toast.classList.add(type);
     }
 
-    $("loginSection").style.display = user ? "none" : "block";
-    $("dashboardSection").style.display = user ? "block" : "none";
+    clearTimeout(toastTimer);
 
-    if (user) {
+    toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+    }, 5000);
+}
 
-        loadOrders();
 
-        if (!refreshTimer) {
-            refreshTimer = setInterval(loadOrders, REFRESH_INTERVAL_MS);
-        }
+/* ==========================================
+   LOGIN
+========================================== */
 
-    } else {
-
-        if (refreshTimer) {
-            clearInterval(refreshTimer);
-            refreshTimer = null;
-        }
-
-        allOrders = [];
-        renderOrders();
-        updateStats();
-
-    }
-
-});
-
-$("loginForm").addEventListener("submit", async event => {
-
+loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    $("loginButton").disabled = true;
-    $("loginButton").textContent = "Signing in...";
-    $("loginMessage").textContent = "";
+    loginMessage.textContent = "";
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
 
     try {
+        const email = loginEmail.value.trim().toLowerCase();
+        const password = loginPassword.value;
 
-        const credential = await signInWithEmailAndPassword(
-            auth,
-            $("email").value.trim(),
-            $("password").value
-        );
-
-        if (
-            credential.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
-            credential.user.uid !== ADMIN_UID
-        ) {
-
-            await signOut(auth);
-
-            throw new Error("This Firebase account is not authorized for BellePixels admin access.");
-
+        if (email !== ADMIN_EMAIL.toLowerCase()) {
+            throw new Error("This email is not authorized as the BellePixels admin.");
         }
 
+        await signInWithEmailAndPassword(auth, email, password);
+
     } catch (error) {
-
-        const messages = {
-            "auth/invalid-email": "Please enter a valid email address.",
-            "auth/user-not-found": "Admin account was not found.",
-            "auth/wrong-password": "Incorrect password.",
-            "auth/invalid-credential": "Incorrect email or password.",
-            "auth/too-many-requests": "Too many attempts. Please try again later.",
-            "auth/network-request-failed": "Network error. Check your internet connection.",
-            "auth/user-disabled": "This account has been disabled."
-        };
-
-        $("loginMessage").textContent =
-            messages[error.code] ||
-            error.message ||
-            "Login failed. Please try again.";
-
+        loginMessage.textContent = error.message || "Login failed.";
     } finally {
-
-        $("loginButton").disabled = false;
-        $("loginButton").textContent = "Sign In";
-
+        loginButton.disabled = false;
+        loginButton.textContent = "Login to Dashboard";
     }
-
 });
 
-$("logoutButton").addEventListener("click", async () => {
 
+/* ==========================================
+   AUTH STATE CHECK
+========================================== */
+
+onAuthStateChanged(auth, async function(user) {
+
+    if (!user) {
+        showLoginScreen();
+        return;
+    }
+
+    const userEmail = (user.email || "").toLowerCase();
+
+    if (
+        userEmail !== ADMIN_EMAIL.toLowerCase() ||
+        user.uid !== ADMIN_UID
+    ) {
+        await signOut(auth);
+        loginMessage.textContent = "Access denied. Admin account only.";
+        showLoginScreen();
+        return;
+    }
+
+    showDashboard();
+    await loadOrders();
+
+    if (refreshTimer) {
+        clearInterval(refreshTimer);
+    }
+
+    refreshTimer = setInterval(() => {
+        loadOrders(true);
+    }, 10000);
+});
+
+
+function showLoginScreen() {
+    loginScreen.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+
+    if (refreshTimer) {
+        clearInterval(refreshTimer);
+        refreshTimer = null;
+    }
+}
+
+
+function showDashboard() {
+    loginScreen.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+}
+
+
+/* ==========================================
+   LOGOUT
+========================================== */
+
+logoutButton.addEventListener("click", async function() {
     try {
         await signOut(auth);
+        allOrders = [];
+        showLoginScreen();
     } catch (error) {
-        showToast("Logout failed: " + error.message, true);
+        showToast("Logout failed: " + error.message, "error");
     }
-
 });
 
-$("refreshButton").addEventListener("click", loadOrders);
-$("searchOrders").addEventListener("input", renderOrders);
-$("statusFilter").addEventListener("change", renderOrders);
 
-async function loadOrders() {
+/* ==========================================
+   MANUAL REFRESH
+========================================== */
 
-    if (!auth.currentUser) return;
+refreshButton.addEventListener("click", async function() {
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Refreshing...";
 
-    $("refreshButton").disabled = true;
+    await loadOrders();
+
+    refreshButton.disabled = false;
+    refreshButton.textContent = "↻ Refresh Orders";
+});
+
+
+/* ==========================================
+   LOAD ORDERS FROM GOOGLE SHEETS
+========================================== */
+
+async function loadOrders(silent = false) {
+
+    if (!silent) {
+        ordersTable.innerHTML = `
+            <tr>
+                <td colspan="7" class="loading-row">
+                    Loading orders...
+                </td>
+            </tr>
+        `;
+    }
 
     try {
-
         const response = await fetch(
-            SHEETS_API_URL,
-            { cache: "no-store" }
+            ORDERS_API_URL + "&_=" + Date.now(),
+            {
+                method: "GET",
+                cache: "no-store"
+            }
         );
 
         if (!response.ok) {
-            throw new Error("API returned HTTP " + response.status);
+            throw new Error("Google Apps Script returned HTTP " + response.status);
         }
 
         const data = await response.json();
 
         if (data.success === false) {
-            throw new Error(data.message || "Apps Script reported an error.");
+            throw new Error(data.message || "Failed to retrieve orders.");
         }
 
-        const orders = Array.isArray(data.orders)
-            ? data.orders
-            : Array.isArray(data)
-                ? data
+        const orders = Array.isArray(data)
+            ? data
+            : Array.isArray(data.orders)
+                ? data.orders
                 : [];
 
-        const normalized = orders.map((order, index) => ({
-
-            orderId: String(order.orderId ?? order.id ?? ""),
-
-            timestamp: order.timestamp ?? order.date ?? "",
-
-            customerName: order.customerName ?? order.name ?? "Customer",
-
-            email: order.email ?? "",
-
-            product: order.product ?? order.productName ?? "Digital Template",
-
-            amount: Number(order.amount ?? order.price ?? 0),
-
-            paymentStatus: String(order.paymentStatus ?? order.payment ?? "Pending"),
-
-            deliveryStatus: String(order.deliveryStatus ?? order.delivery ?? "Pending Delivery"),
-
-            receiptURL: String(order.receiptURL ?? order.receiptUrl ?? ""),
-
-            receiptName: String(order.receiptName ?? ""),
-
-            receiptType: String(order.receiptType ?? "")
-
-        }));
-
-        const currentIds = new Set(
-            normalized.map(order => order.orderId || order.timestamp + order.email)
-        );
-
-        if (!firstLoad) {
-
-            const added = normalized.filter(order => {
-                const id = order.orderId || order.timestamp + order.email;
-                return !previousOrderIds.has(id);
-            });
-
-            if (added.length) {
-
-                $("newOrderAlert").classList.add("show");
-
-                $("newOrderAlert").textContent =
-                    `🔔 ${added.length} new order${added.length > 1 ? "s" : ""} received! Check the order list below.`;
-
-                try {
-
-                    if ("Notification" in window && Notification.permission === "granted") {
-                        new Notification("BellePixels — New Order", {
-                            body: `${added.length} new order received in your store.`
-                        });
-                    }
-
-                } catch (error) {
-                    console.log("Browser notification unavailable.");
-                }
-
-            }
-
-        }
-
-        previousOrderIds = currentIds;
-        firstLoad = false;
-        allOrders = normalized;
-
-        $("connectionStatus").textContent = "Connected";
-        $("connectionStatus").className = "status connected";
-
-        $("connectionNotice").textContent =
-            "Google Apps Script connection is active. Orders are checking automatically every 10 seconds.";
-
-        $("lastUpdated").textContent =
-            "Last synced: " + new Date().toLocaleTimeString();
+        allOrders = orders;
 
         updateStats();
         renderOrders();
 
+        lastUpdated.textContent =
+            "Last updated: " + new Date().toLocaleTimeString();
+
     } catch (error) {
 
-        console.error("Order sync failed:", error);
+        console.error("Load orders error:", error);
 
-        $("connectionStatus").textContent = "Connection error";
-        $("connectionStatus").className = "status error";
+        if (!silent) {
+            ordersTable.innerHTML = `
+                <tr>
+                    <td colspan="7" class="error-row">
+                        Could not load orders.<br>
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
 
-        $("connectionNotice").textContent =
-            "Could not load orders. Check Apps Script URL, deployment access, and JSON response. Details: " +
-            error.message;
+            showToast("Unable to load orders. Check your Apps Script orders API.", "error");
+        }
+    }
+}
 
-    } finally {
 
-        $("refreshButton").disabled = false;
+/* ==========================================
+   UPDATE DASHBOARD STATS
+========================================== */
 
+function updateStats() {
+
+    const total = allOrders.length;
+
+    const pending = allOrders.filter(order => {
+        return normalizePaymentStatus(order.paymentStatus) === "pending";
+    }).length;
+
+    const paid = allOrders.filter(order => {
+        return normalizePaymentStatus(order.paymentStatus) === "paid";
+    }).length;
+
+    const sales = allOrders.reduce((sum, order) => {
+        if (normalizePaymentStatus(order.paymentStatus) === "paid") {
+            return sum + Number(order.amount || 0);
+        }
+
+        return sum;
+    }, 0);
+
+    document.getElementById("totalOrders").textContent = total;
+    document.getElementById("pendingOrders").textContent = pending;
+    document.getElementById("paidOrders").textContent = paid;
+
+    document.getElementById("totalSales").textContent =
+        "₱" + sales.toLocaleString("en-PH", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+}
+
+
+/* ==========================================
+   NORMALIZE STATUS
+========================================== */
+
+function normalizePaymentStatus(status) {
+
+    const value = String(status || "").toLowerCase().trim();
+
+    if (value === "paid" || value === "verified" || value === "confirmed") {
+        return "paid";
     }
 
+    if (value.includes("unpaid") || value.includes("failed")) {
+        return "unpaid";
+    }
+
+    return "pending";
 }
+
+
+function normalizeDeliveryStatus(status) {
+
+    const value = String(status || "").toLowerCase().trim();
+
+    if (value === "delivered" || value === "complete" || value === "completed") {
+        return "delivered";
+    }
+
+    return "pending";
+}
+
+
+/* ==========================================
+   RENDER ORDERS TABLE
+========================================== */
+
+function renderOrders() {
+
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const paymentStatusFilter = paymentFilter.value;
+    const deliveryStatusFilter = deliveryFilter.value;
+
+    let filteredOrders = allOrders.filter(order => {
+
+        const customer = String(order.customerName || "").toLowerCase();
+        const email = String(order.email || "").toLowerCase();
+        const product = String(order.product || "").toLowerCase();
+        const orderId = String(order.orderId || "").toLowerCase();
+
+        const matchesSearch =
+            customer.includes(searchTerm) ||
+            email.includes(searchTerm) ||
+            product.includes(searchTerm) ||
+            orderId.includes(searchTerm);
+
+        const normalizedPayment = normalizePaymentStatus(order.paymentStatus);
+        const normalizedDelivery = normalizeDeliveryStatus(order.deliveryStatus);
+
+        const matchesPayment =
+            paymentStatusFilter === "all" ||
+            paymentStatusFilter === normalizedPayment;
+
+        const matchesDelivery =
+            deliveryStatusFilter === "all" ||
+            deliveryStatusFilter === normalizedDelivery;
+
+        return matchesSearch && matchesPayment && matchesDelivery;
+    });
+
+    if (filteredOrders.length === 0) {
+        ordersTable.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-row">
+                    No orders found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    ordersTable.innerHTML = filteredOrders.map(order => {
+
+        const payment = normalizePaymentStatus(order.paymentStatus);
+        const delivery = normalizeDeliveryStatus(order.deliveryStatus);
+
+        const paymentBadge = getPaymentBadge(order.paymentStatus);
+        const deliveryBadge = getDeliveryBadge(order.deliveryStatus);
+
+        const receiptURL = String(order.receiptURL || "");
+        const orderID = String(order.orderId || "");
+
+        const canUpdate = Boolean(orderID);
+
+        let verifyButton = "";
+
+        if (payment !== "paid") {
+            verifyButton = `
+                <button
+                    class="action-btn verify-btn"
+                    ${canUpdate ? "" : "disabled"}
+                    onclick="verifyPayment('${escapeJS(orderID)}')"
+                    title="${canUpdate ? "Verify customer payment" : "Order ID missing; cannot update safely"}"
+                >
+                    Verify Payment
+                </button>
+            `;
+        }
+
+        let deliverButton = "";
+
+        if (delivery !== "delivered") {
+            deliverButton = `
+                <button
+                    class="action-btn deliver-btn"
+                    ${canUpdate ? "" : "disabled"}
+                    onclick="markDelivered('${escapeJS(orderID)}')"
+                    title="${canUpdate ? "Mark order as delivered" : "Order ID missing; cannot update safely"}"
+                >
+                    Mark as Delivered
+                </button>
+            `;
+        }
+
+        const receiptButton = receiptURL
+            ? `<button class="action-btn receipt-btn" onclick="openReceipt('${escapeJS(receiptURL)}')">View Receipt</button>`
+            : `<button class="action-btn receipt-btn" disabled>No Receipt</button>`;
+
+        const amount = Number(order.amount || 0);
+
+        return `
+            <tr>
+                <td>${escapeHTML(order.timestamp || "—")}</td>
+
+                <td>
+                    <div class="customer-name">
+                        ${escapeHTML(order.customerName || "Unknown")}
+                    </div>
+                    <div class="customer-email">
+                        ${escapeHTML(order.email || "No email")}
+                    </div>
+                </td>
+
+                <td>
+                    <div class="product-name">
+                        ${escapeHTML(order.product || "Unknown Product")}
+                    </div>
+                    <div class="customer-email">
+                        ${orderID ? "Order ID: " + escapeHTML(orderID) : "Order ID missing"}
+                    </div>
+                </td>
+
+                <td>
+                    <div class="amount">
+                        ₱${amount.toLocaleString("en-PH")}
+                    </div>
+                </td>
+
+                <td>${paymentBadge}</td>
+
+                <td>${deliveryBadge}</td>
+
+                <td>
+                    <div class="action-buttons">
+                        ${receiptButton}
+                        ${verifyButton}
+                        ${deliverButton}
+                    </div>
+                </td>
+            </tr>
+        `;
+
+    }).join("");
+}
+
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
+
+function getPaymentBadge(status) {
+
+    const normalized = normalizePaymentStatus(status);
+
+    if (normalized === "paid") {
+        return `<span class="status-badge status-paid">Paid</span>`;
+    }
+
+    if (normalized === "unpaid") {
+        return `<span class="status-badge status-unpaid">${escapeHTML(status || "Unpaid")}</span>`;
+    }
+
+    return `<span class="status-badge status-pending">${escapeHTML(status || "Pending Verification")}</span>`;
+}
+
+
+function getDeliveryBadge(status) {
+
+    const normalized = normalizeDeliveryStatus(status);
+
+    if (normalized === "delivered") {
+        return `<span class="status-badge status-delivered">Delivered</span>`;
+    }
+
+    return `<span class="status-badge status-neutral">${escapeHTML(status || "Pending Delivery")}</span>`;
+}
+
+
+/* ==========================================
+   VIEW RECEIPT
+========================================== */
+
+window.openReceipt = function(url) {
+
+    if (!url) {
+        showToast("No receipt URL available for this order.", "warning");
+        return;
+    }
+
+    window.open(url, "_blank", "noopener,noreferrer");
+};
+
+
+/* ==========================================
+   VERIFY PAYMENT
+========================================== */
+
+window.verifyPayment = async function(orderID) {
+
+    if (!orderID) {
+        showToast("This order has no Order ID. It cannot be safely updated.", "error");
+        return;
+    }
+
+    const order = allOrders.find(item => String(item.orderId || "") === String(orderID));
+
+    if (!order) {
+        showToast("Order not found in the current dashboard list.", "error");
+        return;
+    }
+
+    if (normalizePaymentStatus(order.paymentStatus) === "paid") {
+        showToast("This order is already marked as Paid.", "warning");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Verify payment for this order?\n\n" +
+        "Customer: " + (order.customerName || "Unknown") + "\n" +
+        "Product: " + (order.product || "Unknown") + "\n" +
+        "Amount: ₱" + Number(order.amount || 0) + "\n\n" +
+        "This will update Payment Status to Paid in Google Sheets."
+    );
+
+    if (!confirmed) return;
+
+    await updateOrderStatus(orderID, "verifyPayment");
+};
+
+
+/* ==========================================
+   MARK AS DELIVERED
+========================================== */
+
+window.markDelivered = async function(orderID) {
+
+    if (!orderID) {
+        showToast("This order has no Order ID. It cannot be safely updated.", "error");
+        return;
+    }
+
+    const order = allOrders.find(item => String(item.orderId || "") === String(orderID));
+
+    if (!order) {
+        showToast("Order not found in the current dashboard list.", "error");
+        return;
+    }
+
+    if (normalizeDeliveryStatus(order.deliveryStatus) === "delivered") {
+        showToast("This order is already marked as Delivered.", "warning");
+        return;
+    }
+
+    if (normalizePaymentStatus(order.paymentStatus) !== "paid") {
+        const proceed = confirm(
+            "This order is not marked as Paid yet.\n\n" +
+            "Are you sure you want to mark it as Delivered?"
+        );
+
+        if (!proceed) return;
+    } else {
+        const confirmed = confirm(
+            "Mark this order as Delivered?\n\n" +
+            "Customer: " + (order.customerName || "Unknown") + "\n" +
+            "Product: " + (order.product || "Unknown")
+        );
+
+        if (!confirmed) return;
+    }
+
+    await updateOrderStatus(orderID, "markDelivered");
+};
+
+
+/* ==========================================
+   SEND UPDATE TO GOOGLE APPS SCRIPT
+
+   Apps Script doPost expects:
+   {
+       action: "updateOrderStatus",
+       updateType: "verifyPayment" OR "markDelivered",
+       orderID: "...",
+       idToken: "Firebase ID Token"
+   }
+
+   This uses no-cors because Apps Script ContentService
+   can trigger browser CORS restrictions.
+
+   A no-cors response is opaque, so success is confirmed
+   by reloading the Google Sheets orders API and checking
+   the actual status value.
+========================================== */
 
 async function updateOrderStatus(orderID, updateType) {
 
-    const order = allOrders.find(item => item.orderId === orderID);
-
-    if (!order) {
-        showToast("Order not found in dashboard data.", true);
+    if (activeUpdateOrder) {
+        showToast("Please wait for the current order update to finish.", "warning");
         return;
     }
 
-    if (!orderID) {
-        showToast("This legacy order has no Order ID and cannot be updated automatically.", true);
-        return;
-    }
+    activeUpdateOrder = orderID;
 
-    if (updateType === "verifyPayment" && order.paymentStatus === "Paid") {
-        showToast("Payment is already marked as Paid.");
-        return;
-    }
+    const buttons = document.querySelectorAll(
+        `button[onclick*="${escapeJS(orderID)}"]`
+    );
 
-    if (updateType === "markDelivered" && order.paymentStatus !== "Paid") {
-        showToast("Verify the payment first before marking the order as Delivered.", true);
-        return;
-    }
-
-    if (updateType === "markDelivered" && order.deliveryStatus === "Delivered") {
-        showToast("This order is already marked as Delivered.");
-        return;
-    }
-
-    const confirmation = updateType === "verifyPayment"
-        ? "Confirm that you have checked the GCash receipt and verified the payment?"
-        : "Confirm that you have sent the digital product to the customer?";
-
-    if (!confirm(confirmation)) return;
-
-    const buttonKey = orderID + "_" + updateType;
-
-    if (updateInProgress.has(buttonKey)) return;
-
-    updateInProgress.add(buttonKey);
-    renderOrders();
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
 
     try {
 
         const user = auth.currentUser;
 
         if (!user) {
-            throw new Error("Admin session expired. Please sign in again.");
-        }
-
-        if (
-            user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
-            user.uid !== ADMIN_UID
-        ) {
-            throw new Error("Unauthorized admin account.");
+            throw new Error("Admin session expired. Please login again.");
         }
 
         const idToken = await user.getIdToken(true);
@@ -1010,15 +1370,12 @@ async function updateOrderStatus(orderID, updateType) {
             idToken: idToken
         };
 
-        /*
-         * Apps Script Web Apps may not expose cross-origin POST responses
-         * to the browser. The request uses text/plain to avoid a CORS
-         * preflight. The dashboard then reloads the spreadsheet feed
-         * and confirms whether the requested status was saved.
-         *
-         * The Apps Script backend must validate the Firebase ID token
-         * and admin UID/email before changing the sheet.
-         */
+        showToast(
+            updateType === "verifyPayment"
+                ? "Sending payment verification update..."
+                : "Sending delivery status update...",
+            "warning"
+        );
 
         await fetch(SCRIPT_BASE_URL, {
             method: "POST",
@@ -1030,298 +1387,113 @@ async function updateOrderStatus(orderID, updateType) {
             body: JSON.stringify(payload)
         });
 
-        showToast("Update request sent. Checking Google Sheet status…");
+        /*
+         * no-cors fetch does not expose the response body.
+         * We repeatedly check the Sheet-backed GET API
+         * to see whether the status has actually changed.
+         */
 
-        await new Promise(resolve => setTimeout(resolve, 1800));
+        const expectedStatus = updateType === "verifyPayment"
+            ? "paid"
+            : "delivered";
 
-        await loadOrders();
+        let confirmed = false;
 
-        const updatedOrder = allOrders.find(item => item.orderId === orderID);
+        for (let attempt = 1; attempt <= 12; attempt++) {
 
-        const success =
-            updateType === "verifyPayment"
-                ? updatedOrder && updatedOrder.paymentStatus === "Paid"
-                : updatedOrder && updatedOrder.deliveryStatus === "Delivered";
+            await new Promise(resolve => setTimeout(resolve, 1000));
 
-        if (success) {
+            await loadOrders(true);
 
-            showToast(
-                updateType === "verifyPayment"
-                    ? "Payment successfully verified and saved as Paid."
-                    : "Order successfully marked as Delivered."
-            );
+            const updatedOrder = allOrders.find(item => {
+                return String(item.orderId || "") === String(orderID);
+            });
+
+            if (updatedOrder) {
+
+                if (updateType === "verifyPayment") {
+                    confirmed =
+                        normalizePaymentStatus(updatedOrder.paymentStatus) === expectedStatus;
+                }
+
+                if (updateType === "markDelivered") {
+                    confirmed =
+                        normalizeDeliveryStatus(updatedOrder.deliveryStatus) === expectedStatus;
+                }
+            }
+
+            if (confirmed) {
+                break;
+            }
+        }
+
+        if (confirmed) {
+
+            if (updateType === "verifyPayment") {
+                showToast("Payment verified. Google Sheets now shows Paid.", "success");
+            } else {
+                showToast("Order marked as Delivered in Google Sheets.", "success");
+            }
 
         } else {
 
             showToast(
-                "The dashboard has not confirmed the update. Check Apps Script execution logs and Google Sheet.",
-                true
+                "The dashboard could not confirm the update in Google Sheets after 12 seconds. " +
+                "Check Apps Script Executions and the Orders sheet to see whether the POST reached the server.",
+                "error"
             );
-
         }
 
     } catch (error) {
 
-        console.error("Order update error:", error);
+        console.error("Order status update error:", error);
 
         showToast(
-            "Could not submit the update. " + error.message,
-            true
+            "Update failed: " + (error.message || "Unknown error"),
+            "error"
         );
 
     } finally {
 
-        updateInProgress.delete(buttonKey);
-        renderOrders();
+        activeUpdateOrder = null;
 
+        await loadOrders(true);
     }
-
 }
 
-function updateStats() {
 
-    $("totalOrders").textContent = allOrders.length;
+/* ==========================================
+   SEARCH AND FILTER EVENTS
+========================================== */
 
-    $("newOrders").textContent = allOrders.filter(order =>
-        /pending|new/i.test(order.paymentStatus) ||
-        /pending|new/i.test(order.deliveryStatus)
-    ).length;
+searchInput.addEventListener("input", renderOrders);
+paymentFilter.addEventListener("change", renderOrders);
+deliveryFilter.addEventListener("change", renderOrders);
 
-    $("paidOrders").textContent = allOrders.filter(order =>
-        /paid|complete|completed/i.test(order.paymentStatus)
-    ).length;
 
-    const sales = allOrders
-        .filter(order => /paid|complete|completed/i.test(order.paymentStatus))
-        .reduce((sum, order) => sum + order.amount, 0);
+/* ==========================================
+   HTML ESCAPING
+========================================== */
 
-    $("totalSales").textContent =
-        "₱" + sales.toLocaleString("en-PH", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
+function escapeHTML(value) {
 
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
-function renderOrders() {
 
-    const query = $("searchOrders").value.toLowerCase().trim();
-    const filter = $("statusFilter").value;
+function escapeJS(value) {
 
-    const filtered = allOrders.filter(order => {
-
-        const text = [
-            order.orderId,
-            order.customerName,
-            order.email,
-            order.product,
-            order.paymentStatus,
-            order.deliveryStatus
-        ].join(" ").toLowerCase();
-
-        const match = text.includes(query);
-
-        const status =
-            filter === "all" ||
-
-            (
-                filter === "new" &&
-                (
-                    /pending|new/i.test(order.paymentStatus) ||
-                    /pending|new/i.test(order.deliveryStatus)
-                )
-            ) ||
-
-            (
-                filter === "paid" &&
-                /paid|complete|completed/i.test(order.paymentStatus)
-            ) ||
-
-            (
-                filter === "delivered" &&
-                /delivered/i.test(order.deliveryStatus)
-            );
-
-        return match && status;
-
-    });
-
-    $("ordersBody").innerHTML = filtered.length
-
-        ? filtered.map(order => {
-
-            const safeID = escapeHtml(order.orderId);
-
-            const isPaid = order.paymentStatus === "Paid";
-            const isDelivered = order.deliveryStatus === "Delivered";
-
-            const verifyKey = order.orderId + "_verifyPayment";
-            const deliverKey = order.orderId + "_markDelivered";
-
-            const verifying = updateInProgress.has(verifyKey);
-            const delivering = updateInProgress.has(deliverKey);
-
-            const receiptButton = order.receiptURL
-                ? `<a class="receipt-btn"
-                    href="${escapeHtml(order.receiptURL)}"
-                    target="_blank"
-                    rel="noopener noreferrer">View Receipt ↗</a>`
-                : `<span class="action-note">No receipt URL</span>`;
-
-            const verifyButton = isPaid
-                ? `<span class="action-note">✓ Payment Verified</span>`
-                : order.orderId
-                    ? `<button class="verify-btn"
-                        data-order="${safeID}"
-                        data-action="verifyPayment"
-                        ${verifying ? "disabled" : ""}>
-                        ${verifying ? "Updating…" : "Verify Payment"}
-                       </button>`
-                    : `<span class="action-note">Missing Order ID</span>`;
-
-            const deliverButton = isDelivered
-                ? `<span class="action-note">✓ Delivered</span>`
-                : isPaid && order.orderId
-                    ? `<button class="deliver-btn"
-                        data-order="${safeID}"
-                        data-action="markDelivered"
-                        ${delivering ? "disabled" : ""}>
-                        ${delivering ? "Updating…" : "Mark as Delivered"}
-                       </button>`
-                    : `<span class="action-note">Verify payment first</span>`;
-
-            return `
-
-                <tr>
-
-                    <td>
-                        <strong>${safeID || "Legacy Order"}</strong>
-                        <br>
-                        <span class="small">
-                            ${escapeHtml(formatDate(order.timestamp))}
-                        </span>
-                    </td>
-
-                    <td>
-                        ${escapeHtml(order.customerName)}
-                        <br>
-                        <span class="small">
-                            ${escapeHtml(order.email)}
-                        </span>
-                    </td>
-
-                    <td>
-                        ${escapeHtml(order.product)}
-                    </td>
-
-                    <td>
-                        ₱${order.amount.toLocaleString("en-PH", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                        })}
-                    </td>
-
-                    <td>
-                        <span class="pill ${statusClass(order.paymentStatus)}">
-                            ${escapeHtml(order.paymentStatus)}
-                        </span>
-                    </td>
-
-                    <td>
-                        <span class="pill ${statusClass(order.deliveryStatus)}">
-                            ${escapeHtml(order.deliveryStatus)}
-                        </span>
-                    </td>
-
-                    <td>
-                        ${receiptButton}
-                    </td>
-
-                    <td>
-                        ${verifyButton}
-                        ${deliverButton}
-                    </td>
-
-                </tr>
-
-            `;
-
-        }).join("")
-
-        : `
-            <tr>
-                <td colspan="8" class="empty">
-                    No matching orders found.
-                </td>
-            </tr>
-        `;
-
-    document.querySelectorAll("[data-order][data-action]").forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            updateOrderStatus(
-                button.dataset.order,
-                button.dataset.action
-            );
-
-        });
-
-    });
-
-}
-
-function statusClass(value) {
-
-    const status = String(value).toLowerCase();
-
-    if (status.includes("paid")) return "paid";
-    if (status.includes("deliver")) return "delivered";
-    if (status.includes("new")) return "new";
-
-    return "pending";
-
-}
-
-function formatDate(value) {
-
-    if (!value) return "—";
-
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-        ? String(value)
-        : date.toLocaleString("en-PH");
-
-}
-
-function escapeHtml(value) {
-
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    }[character]));
-
-}
-
-function showToast(message, isError = false) {
-
-    const toast = $("toast");
-
-    toast.textContent = message;
-    toast.className = isError ? "toast error show" : "toast show";
-
-    if (toastTimer) {
-        clearTimeout(toastTimer);
-    }
-
-    toastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-    }, 5000);
-
+    return String(value ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, "\\n")
+        .replace(/\r/g, "\\r");
 }
 
 </script>
