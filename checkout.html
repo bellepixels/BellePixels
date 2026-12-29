@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,7 +90,6 @@ h2 {
 .qr-container {
     text-align: center;
     margin: 20px 0;
-    position: relative;
 }
 
 .qr-container img {
@@ -239,7 +237,7 @@ footer {
             <h2>Your Order</h2>
 
             <div class="product-name" id="productName">
-                Anniversary Canva Template
+                Loading product...
             </div>
 
             <p class="note">
@@ -272,15 +270,16 @@ footer {
                      title="Scan this QR code to pay">
 
                 <div class="qr-tooltip">
-                    Hover over the QR code to view payment instructions.
+                    Scan the QR code to make your payment.
                 </div>
             </div>
 
             <div class="payment-details">
                 <strong>GCash Payment Details</strong><br>
-                Account Name: <span id="gcashName">YOUR ACCOUNT NAME</span><br>
+                Account Name: <span id="gcashName"></span><br>
                 GCash Number:
-                <span class="copy-number" id="gcashNumber">09XXXXXXXXX</span>
+                <span class="copy-number" id="gcashNumber"></span>
+
                 <p class="note">
                     Please double-check the account name before sending payment.
                 </p>
@@ -313,13 +312,6 @@ footer {
                    id="customerEmail"
                    placeholder="Enter your email"
                    maxlength="254"
-                   required>
-
-            <label>Payment Reference Number</label>
-            <input type="text"
-                   id="referenceNumber"
-                   placeholder="Enter payment reference"
-                   maxlength="100"
                    required>
 
             <label>Payment Amount (₱)</label>
@@ -369,12 +361,17 @@ footer {
 
 <script>
 
+// ==========================================
 // GOOGLE APPS SCRIPT WEB APP URL
+// ==========================================
+
 const GOOGLE_SCRIPT_URL =
 "https://script.google.com/macros/s/AKfycbxipcAknWxRPfqAqc6ATdI_6E7_rxnwoRMCrgPwTVDpW-nuldjxODQZis_xgO2WeeQk/exec";
 
+// ==========================================
 // GCASH DETAILS
-// PALITAN NG TOTOONG PAYMENT DETAILS
+// ==========================================
+
 const GCASH_NAME = "MA*****E P******";
 const GCASH_NUMBER = "09951807215";
 
@@ -382,35 +379,66 @@ document.getElementById("gcashName").textContent = GCASH_NAME;
 document.getElementById("gcashNumber").textContent = GCASH_NUMBER;
 
 // COPY GCASH NUMBER
+
 document.getElementById("gcashNumber").addEventListener("click", async function() {
     try {
         await navigator.clipboard.writeText(GCASH_NUMBER);
         this.textContent = "Copied!";
+
         setTimeout(() => {
             this.textContent = GCASH_NUMBER;
         }, 1500);
+
     } catch (error) {
         alert("Please copy the GCash number manually.");
     }
 });
 
-// PRODUCT INFORMATION
+// ==========================================
+// SERVER-MATCHED PRODUCT INFORMATION
+// ==========================================
+
+const PRODUCT_PRICES = {
+    "Christmas Theme": 79,
+    "2026 RECAP": 79,
+    "Cinematic Theme": 79
+};
+
 const params = new URLSearchParams(window.location.search);
 
-const product = params.get("product") || "Anniversary Canva Template";
-const price = Number(params.get("price") || 79);
+const requestedProduct = (params.get("product") || "").trim();
 
-document.getElementById("productName").textContent = product;
-document.getElementById("productPrice").textContent =
-    "₱" + price.toFixed(2);
+const product = Object.prototype.hasOwnProperty.call(
+    PRODUCT_PRICES,
+    requestedProduct
+) ? requestedProduct : "";
 
+const price = product ? PRODUCT_PRICES[product] : 0;
+
+const productNameElement = document.getElementById("productName");
+const productPriceElement = document.getElementById("productPrice");
+
+if (product) {
+    productNameElement.textContent = product;
+    productPriceElement.textContent = "₱" + price.toFixed(2);
+} else {
+    productNameElement.textContent = "Product Not Recognized";
+    productPriceElement.textContent = "Unavailable";
+}
+
+// ==========================================
 // FORM ELEMENTS
+// ==========================================
+
 const paymentForm = document.getElementById("paymentForm");
 const submitButton = document.getElementById("submitButton");
 const successMessage = document.getElementById("successMessage");
 const errorMessage = document.getElementById("errorMessage");
 
+// ==========================================
 // VALIDATION AND SUBMISSION
+// ==========================================
+
 paymentForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
@@ -418,14 +446,27 @@ paymentForm.addEventListener("submit", async function(event) {
     successMessage.style.display = "none";
     errorMessage.style.display = "none";
 
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+    }
+
+    // PRODUCT VALIDATION
+
+    if (!product || !Object.prototype.hasOwnProperty.call(PRODUCT_PRICES, product)) {
+        showError(
+            "Product not recognized. Please return to BellePixels and select a valid product."
+        );
+        return;
+    }
+
+    // CUSTOMER INFORMATION
+
     const customerName =
         document.getElementById("customerName").value.trim();
 
     const customerEmail =
         document.getElementById("customerEmail").value.trim();
-
-    const referenceNumber =
-        document.getElementById("referenceNumber").value.trim();
 
     const paymentAmount =
         Number(document.getElementById("paymentAmount").value);
@@ -435,24 +476,15 @@ paymentForm.addEventListener("submit", async function(event) {
 
     const receipt = receiptInput.files[0];
 
-    function showError(message) {
-        errorMessage.textContent = message;
-        errorMessage.style.display = "block";
-    }
-
-    // PRODUCT VALIDATION
-    if (!Number.isFinite(price) || price <= 0) {
-        showError("Invalid product price. Please return to the product page.");
-        return;
-    }
-
     // CUSTOMER NAME VALIDATION
+
     if (customerName.length < 2) {
         showError("Please enter a valid customer name.");
         return;
     }
 
     // EMAIL VALIDATION
+
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(customerEmail)) {
@@ -460,16 +492,12 @@ paymentForm.addEventListener("submit", async function(event) {
         return;
     }
 
-    // REFERENCE VALIDATION
-    if (referenceNumber.length < 5) {
-        showError("Please enter a valid payment reference number.");
-        return;
-    }
+    // SERVER-MATCHED PRICE VALIDATION
 
-    // PAYMENT AMOUNT VALIDATION
-    if (!Number.isFinite(paymentAmount) ||
-        Math.round(paymentAmount * 100) !== Math.round(price * 100)) {
-
+    if (
+        !Number.isFinite(paymentAmount) ||
+        Math.round(paymentAmount * 100) !== Math.round(price * 100)
+    ) {
         showError(
             "Please enter the exact product price of ₱" +
             price.toFixed(2)
@@ -478,6 +506,7 @@ paymentForm.addEventListener("submit", async function(event) {
     }
 
     // RECEIPT VALIDATION
+
     if (!receipt) {
         showError("Please upload your payment receipt.");
         return;
@@ -506,6 +535,7 @@ paymentForm.addEventListener("submit", async function(event) {
     try {
 
         // CONVERT RECEIPT TO BASE64
+
         const receiptBase64 = await new Promise((resolve, reject) => {
 
             const reader = new FileReader();
@@ -524,12 +554,12 @@ paymentForm.addEventListener("submit", async function(event) {
         });
 
         // ORDER DATA
+        // PRODUCT NAME AND PRICE MATCH THE SERVER LIST
+
         const orderData = {
             customerName: customerName,
             customerEmail: customerEmail,
             product: product,
-            referenceNumber: referenceNumber,
-            price: price,
             paymentAmount: paymentAmount,
 
             receiptName: receipt.name,
@@ -540,6 +570,7 @@ paymentForm.addEventListener("submit", async function(event) {
         submitButton.textContent = "Submitting Order...";
 
         // SEND TO GOOGLE APPS SCRIPT
+
         const response = await fetch(GOOGLE_SCRIPT_URL, {
 
             method: "POST",
@@ -563,6 +594,7 @@ paymentForm.addEventListener("submit", async function(event) {
         }
 
         // SUCCESS
+
         successMessage.style.display = "block";
 
         paymentForm.reset();
