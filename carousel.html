@@ -1,10 +1,11 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Photo Carousel Template | BellePixels</title>
+<title>Christmas Theme | BellePixels</title>
 
 <style>
 :root {
@@ -73,8 +74,6 @@ header p {
     overflow: hidden;
 }
 
-/* Swipeable Gallery */
-
 .gallery {
     width: 100%;
     background: var(--cream);
@@ -104,8 +103,6 @@ header p {
     scroll-snap-align: center;
     border-radius: 10px;
 }
-
-/* Gallery Navigation */
 
 .gallery-navigation {
     display: flex;
@@ -196,18 +193,6 @@ header p {
     margin-bottom: 12px;
 }
 
-.copy-button {
-    display: block;
-    width: 100%;
-    padding: 15px;
-    background: white;
-    color: var(--sage-dark);
-    border: 1px solid var(--sage-dark);
-    border-radius: 30px;
-    font-size: 15px;
-    cursor: pointer;
-}
-
 .note {
     text-align: center;
     font-size: 12px;
@@ -285,16 +270,16 @@ footer {
             <div class="gallery-track" id="galleryTrack">
 
                 <img src="carousel-1.jpg"
-                     alt="Christmas Carousel Gallery Photo 1">
+                     alt="Christmas Theme Preview 1">
 
                 <img src="carousel-2.jpg"
-                     alt="Christmas Carousel Gallery Photo 2">
+                     alt="Christmas Theme Preview 2">
 
                 <img src="carousel-3.jpg"
-                     alt="Christmas Carousel Gallery Photo 3">
+                     alt="Christmas Theme Preview 3">
 
                 <img src="carousel-4.jpg"
-                     alt="Christmas Carousel Gallery Photo 4">
+                     alt="Christmas Theme Preview 4">
 
             </div>
 
@@ -329,21 +314,19 @@ footer {
 
         <div class="label">DIGITAL GIFT TEMPLATE</div>
 
-        <h2>Photo Carousel Template</h2>
+        <h2>Christmas Theme</h2>
 
         <p class="description">
-            Arrange your favorite photos into a creative carousel design.
-            Perfect for sharing special memories, celebrations,
-            and meaningful moments with the people you love.
+            Arrange your favorite photos into a creative Christmas
+            carousel design. Perfect for sharing holiday memories,
+            celebrations, and meaningful moments with the people you love.
         </p>
 
-        <div class="price">₱59.00</div>
+        <div class="price">₱79.00</div>
 
         <button class="buy-button" onclick="buyNow()">
             Buy Now
         </button>
-
-        
 
         <p class="note">
             Digital product only. No physical item will be shipped.
@@ -357,19 +340,19 @@ footer {
     <h3>What's Included</h3>
 
     <ul>
-        <li>Photo Carousel Digital Template</li>
+        <li>Christmas Theme Digital Template</li>
         <li>Creative photo arrangement design</li>
-        <li>Template for sharing your favorite memories</li>
-        <li>Digital product access after purchase</li>
+        <li>Template for sharing your favorite Christmas memories</li>
+        <li>Digital product access after purchase confirmation</li>
     </ul>
 </div>
 
 <div class="section">
-    <h3>Make Your Memories Special</h3>
+    <h3>Make Your Christmas Memories Special</h3>
 
     <p>
-        Turn your favorite pictures into a beautiful visual story.
-        This Photo Carousel Template is designed to help you
+        Turn your favorite holiday pictures into a beautiful visual
+        story. This Christmas Theme Template is designed to help you
         showcase memorable moments in a creative and meaningful way.
     </p>
 </div>
@@ -379,9 +362,9 @@ footer {
 
     <p>
         1. Purchase your digital template.<br>
-        2. Receive access to your product.<br>
-        3. Add your favorite photos and personalize your design.<br>
-        4. Share your finished carousel with friends and family.
+        2. Submit your payment details and receipt.<br>
+        3. Wait for payment verification.<br>
+        4. Receive your product link after payment confirmation.
     </p>
 </div>
 
@@ -464,23 +447,12 @@ galleryTrack.addEventListener("scroll", () => {
 
 });
 
-
 function buyNow() {
-    window.location.href = "checkout.html?product=Photo%20Carousel&price=59";
-}
-
-
-function copyProductURL() {
-    navigator.clipboard.writeText(window.location.href)
-        .then(() => {
-            alert("Product URL copied successfully!");
-        })
-        .catch(() => {
-            alert("Please copy the product URL from your browser.");
-        });
+    window.location.href = "checkout.html?product=Christmas%20Theme";
 }
 
 </script>
 
 </body>
 </html>
+```
